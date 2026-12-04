@@ -22,7 +22,7 @@ export async function forgot(req: AuthRequest, res: Response) {
     if (!data.success) { res.status(400).json({ error: "Invalid email" }); return; }
     try {
         await service.forgotPassword(data.data.email);
-        res.json({ message: "If the account is eligible, a reset email will be sent" });
+        res.json({ message: "Reset email sent. Please check your inbox" });
     } catch (error) { fail(res, error); }
 }
 export async function reset(req: AuthRequest, res: Response) {

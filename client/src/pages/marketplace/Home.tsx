@@ -258,7 +258,7 @@ const Home = () => {
               to={`/browse?category=${encodeURIComponent(category.name)}`}
               className="home-category-card"
               key={category.name}
-            
+            >
               <div className="home-category-icon">{category.icon}</div>
               <h3>{category.name}</h3>
               <span>
@@ -499,12 +499,5 @@ const Home = () => {
 };
 
 export default Home;
-
-import React from 'react'
-
-export const Home = () => {
-  return (
-    <div>Home</div>
-  )
-}
+export { Home };
 

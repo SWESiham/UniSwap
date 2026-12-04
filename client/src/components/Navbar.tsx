@@ -1,7 +1,7 @@
-import React, { useContext, useState, useEffect } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { useContext, useState, useEffect } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
-  Store, Search, Languages, Moon, Heart, Bell, MessageCircle,
+  Store, Search, Moon, Heart, Bell, MessageCircle,
   Plus, User, Settings, LogOut, Menu, X
 } from "lucide-react";
 import { AuthContext } from "../context/AuthContext";
@@ -15,7 +15,22 @@ const NAV_LINKS = [
 ];
 
 export const Navbar = () => {
-  const { user, loading } = useContext(AuthContext);
+  const { user, loading, logout } = useContext(AuthContext);
+  const navigate = useNavigate();
+  const [loggingOut, setLoggingOut] = useState(false);
+  const [logoutError, setLogoutError] = useState("");
+  async function handleLogout() {
+    if (loggingOut) return;
+    setLoggingOut(true);
+    setLogoutError("");
+    try {
+      await logout();
+      setIsUserMenuOpen(false);
+      navigate("/login", { replace: true });
+    } catch {
+      setLogoutError("Could not log out. Check your connection and try again.");
+    } finally { setLoggingOut(false); }
+  }
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const location = useLocation();
@@ -119,8 +134,8 @@ export const Navbar = () => {
 
           {user && user.name ? (
             <div className="user-menu-container">
-              <div 
-                className="user-avatar" 
+              <div
+                className="user-avatar"
                 onClick={() => setIsUserMenuOpen(!isUserMenuOpen)}
               >
                 {user.name.substring(0, 2).toUpperCase()}
@@ -137,7 +152,10 @@ export const Navbar = () => {
                     <Link to="/notifications"><Bell size={16} /> Notifications</Link>
                   </div>
                   <div className="dropdown-section no-border">
-                    <button className="logout-btn"><LogOut size={16} /> Log out</button>
+                    <button type="button" className="logout-btn" onClick={handleLogout} disabled={loggingOut}>
+                      <LogOut size={16} /> {loggingOut ? "Logging out…" : "Log out"}
+                    </button>
+                    {logoutError && <p role="alert">{logoutError}</p>}
                   </div>
                 </div>
               )}

@@ -7,15 +7,16 @@ import { AuthError } from "../utils/AuthError";
 const hashToken = (token: string) => createHash("sha256").update(token).digest("hex");
 
 export async function forgotPassword(email: string) {
-    // نفحص إعداد البريد قبل البحث عن الحساب؛ نفس الرد لكل الإيميلات.
+    // نراجع الحساب الأول؛ الفرونت يفضل في نفس الصفحة لو الإيميل مش موجود.
+    const user = await User.findOne({ email });
+    if (!user) throw new AuthError(404, "No account is registered with this email");
+    if (user.isBlocked) throw new AuthError(403, "Password reset is unavailable for this account");
     if (!process.env.SMTP_HOST || !process.env.MAIL_FROM || !process.env.CLIENT_URL) {
         throw new AuthError(503, "Password reset email is not configured");
     }
     let transport;
     try { transport = createMailTransport(); }
     catch { throw new AuthError(503, "Password reset email is not configured"); }
-    const user = await User.findOne({ email, isBlocked: false });
-    if (!user) return;
     const token = randomBytes(32).toString("hex");
     const digest = hashToken(token);
     await User.updateOne({ _id: user._id }, { $set: {
@@ -24,16 +25,19 @@ export async function forgotPassword(email: string) {
     const url = new URL("/reset-password", process.env.CLIENT_URL);
     url.searchParams.set("token", token);
     try {
-        await transport.sendMail({ from: process.env.MAIL_FROM, to: user.email,
+        const result = await transport.sendMail({ from: process.env.MAIL_FROM, to: user.email,
             subject: "UniSwap password reset",
             text: `Reset your password within 15 minutes: ${url.toString()}` });
+        if (!result.accepted?.length || result.rejected?.length) {
+            throw new Error("Email was not accepted");
+        }
     } catch {
         // نمسح الطلب ده فقط، من غير التأثير على طلب أحدث.
         await User.updateOne({ _id: user._id, resetTokenHash: digest }, {
             $unset: { resetTokenHash: 1, resetTokenExpires: 1 },
         });
-        // نفس رد الإيميل غير الموجود؛ تفاصيل البريد لا تخرج للمستخدم.
         console.error("Password reset email delivery failed");
+        throw new AuthError(503, "Could not send the reset email. Please try again later");
     }
 }
 
