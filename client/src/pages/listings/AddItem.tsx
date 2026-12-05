@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { analyzeImages } from "../../services/ai.api";
 import "./AddItem.css";
 import { AIAnalysisPanel } from "./AIAnalysisPanel";
@@ -6,7 +6,7 @@ import { ItemDetailsStep } from "./ItemDetailsStep";
 import { ReviewPanal } from "./ReviewPanal";
 import { SuccessStep } from "./SuccessStep";
 import { cListing, rListing, uListing } from "../../services/listings.api";
-import { useNavigate,useParams } from "react-router-dom";
+import { useParams } from "react-router-dom";
 // TODO: update dataaa throw adding
 export const AddItem = () => {
    const { id } = useParams();
@@ -36,7 +36,6 @@ export const AddItem = () => {
     setError("");
     setFiles(list);
   };
-  const nav = useNavigate();
   const handleFiles = (e: React.ChangeEvent<HTMLInputElement>) => {
     const list = Array.from(e.target.files ?? []);
     processFiles(list);

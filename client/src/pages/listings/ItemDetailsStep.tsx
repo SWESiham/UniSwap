@@ -1,8 +1,7 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { api } from "../../services/api";
 import "./ItemDetailsStep.css";
 import { useParams } from "react-router-dom";
-import { rListing } from "../../services/listings.api";
 
 type Props = {
   initData: any;
@@ -25,7 +24,7 @@ export const ItemDetailsStep = ({
   const [description, setDescription] = useState(initData?.description || "");
   const [price, setPrice] = useState(initData?.price || "");
   const [categories, setCategories] = useState<any[]>([]);
-  const [catsLoading, setCatsLoading] = useState(false);
+  const [, setCatsLoading] = useState(false);
   const { id } = useParams();
   const isEditMode = Boolean(id);
   useEffect(() => {

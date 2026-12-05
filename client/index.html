@@ -1,15 +1,31 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" dir="ltr" data-theme="dark">
 
 <head>
   <meta charset="UTF-8" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>UniSwap - the campus marketplace for students</title>
+  <script>
+    (function () {
+      try {
+        var theme = localStorage.getItem("uniswap-theme");
+        var resolvedTheme = theme === "light" || theme === "dark" ? theme : "dark";
+        document.documentElement.setAttribute("data-theme", resolvedTheme);
+        document.documentElement.classList.add(resolvedTheme);
+        document.documentElement.style.colorScheme = resolvedTheme;
+
+        var lang = localStorage.getItem("uniswap-lang");
+        var resolvedLang = lang === "ar" ? "ar" : "en";
+        document.documentElement.lang = resolvedLang;
+        document.documentElement.dir = resolvedLang === "ar" ? "rtl" : "ltr";
+      } catch (e) {}
+    })();
+  </script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
 </head>
 

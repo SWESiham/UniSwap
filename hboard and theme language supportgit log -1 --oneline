@@ -1,0 +1,716 @@
+client/src/components/Navbar.tsx:1: trailing whitespace.
+[32m+[m[32mimport { useContext, useState, useEffect } from "react";[m[41m[m
+client/src/components/Navbar.tsx:2: trailing whitespace.
+[32m+[m[32mimport { Link, useLocation, useNavigate } from "react-router-dom";[m[41m[m
+client/src/components/Navbar.tsx:4: trailing whitespace.
+[32m+[m[32m  Store, Search, Heart, Bell, MessageCircle,[m[41m[m
+client/src/components/Navbar.tsx:5: trailing whitespace.
+[32m+[m[32m  Plus, User, Settings, LogOut, Menu, X, ShieldCheck[m[41m[m
+client/src/components/Navbar.tsx:8: trailing whitespace.
+[32m+[m[32mimport { api } from "../services/api";[m[41m[m
+client/src/components/Navbar.tsx:20: trailing whitespace.
+[32m+[m[32m  const { user, setUser, loading } = useContext(AuthContext);[m[41m[m
+client/src/components/Navbar.tsx:21: trailing whitespace.
+[32m+[m[32m  const navigate = useNavigate();[m[41m[m
+client/src/components/Navbar.tsx:27: trailing whitespace.
+[32m+[m[32m  const handleLogout = async () => {[m[41m[m
+client/src/components/Navbar.tsx:28: trailing whitespace.
+[32m+[m[32m    try {[m[41m[m
+client/src/components/Navbar.tsx:29: trailing whitespace.
+[32m+[m[32m      await api.post("/api/auth/logout");[m[41m[m
+client/src/components/Navbar.tsx:30: trailing whitespace.
+[32m+[m[32m    } catch {[m[41m[m
+client/src/components/Navbar.tsx:31: trailing whitespace.
+[32m+[m[32m      // Clear local session even if token already expired[m[41m[m
+client/src/components/Navbar.tsx:32: trailing whitespace.
+[32m+[m[32m    } finally {[m[41m[m
+client/src/components/Navbar.tsx:33: trailing whitespace.
+[32m+[m[32m      localStorage.removeItem("token");[m[41m[m
+client/src/components/Navbar.tsx:34: trailing whitespace.
+[32m+[m[32m      setUser(null);[m[41m[m
+client/src/components/Navbar.tsx:35: trailing whitespace.
+[32m+[m[32m      setIsUserMenuOpen(false);[m[41m[m
+client/src/components/Navbar.tsx:36: trailing whitespace.
+[32m+[m[32m      navigate("/");[m[41m[m
+client/src/components/Navbar.tsx:37: trailing whitespace.
+[32m+[m[32m    }[m[41m[m
+client/src/components/Navbar.tsx:38: trailing whitespace.
+[32m+[m[32m  };[m[41m[m
+client/src/components/Navbar.tsx:39: trailing whitespace.
+[32m+[m[41m[m
+client/src/components/Navbar.tsx:167: trailing whitespace.
+[32m+[m[32m                    {user.role === "admin" && ([m[41m[m
+client/src/components/Navbar.tsx:168: trailing whitespace.
+[32m+[m[32m                      <Link to="/admin"><ShieldCheck size={16} /> Admin Dashboard</Link>[m[41m[m
+client/src/components/Navbar.tsx:169: trailing whitespace.
+[32m+[m[32m                    )}[m[41m[m
+client/src/components/Navbar.tsx:175: trailing whitespace.
+[32m+[m[32m                    <button type="button" className="logout-btn" onClick={handleLogout}><LogOut size={16} /> Log out</button>[m[41m[m
+client/src/pages/listings/AddItem.tsx:1: trailing whitespace.
+[32m+[m[32mimport { useState, useMemo, useEffect } from "react";[m[41m[m
+client/src/pages/listings/AddItem.tsx:9: trailing whitespace.
+[32m+[m[32mimport { useParams } from "react-router-dom";[m[41m[m
+client/src/pages/listings/ItemDetailsStep.tsx:1: trailing whitespace.
+[32m+[m[32mimport { useEffect, useState } from "react";[m[41m[m
+client/src/pages/listings/ItemDetailsStep.tsx:27: trailing whitespace.
+[32m+[m[32m  const [, setCatsLoading] = useState(false);[m[41m[m
+client/src/pages/listings/ProductDetails.css:550: trailing whitespace.
+[32m+[m[41m[m
+client/src/pages/listings/ProductDetails.css:551: trailing whitespace.
+[32m+[m[41m[m
+client/src/pages/listings/ProductDetails.css:552: trailing whitespace.
+[32m+[m[32m.rejection-banner {[m[41m[m
+client/src/pages/listings/ProductDetails.css:553: trailing whitespace.
+[32m+[m[32m  background: rgba(239, 68, 68, 0.14);[m[41m[m
+client/src/pages/listings/ProductDetails.css:554: trailing whitespace.
+[32m+[m[32m  border: 1px solid rgba(239, 68, 68, 0.35);[m[41m[m
+client/src/pages/listings/ProductDetails.css:555: trailing whitespace.
+[32m+[m[32m  color: #fca5a5;[m[41m[m
+client/src/pages/listings/ProductDetails.css:556: trailing whitespace.
+[32m+[m[32m  padding: 12px 14px;[m[41m[m
+client/src/pages/listings/ProductDetails.css:557: trailing whitespace.
+[32m+[m[32m  border-radius: 10px;[m[41m[m
+client/src/pages/listings/ProductDetails.css:558: trailing whitespace.
+[32m+[m[32m  font-size: 0.9rem;[m[41m[m
+client/src/pages/listings/ProductDetails.css:559: trailing whitespace.
+[32m+[m[32m  line-height: 1.5;[m[41m[m
+client/src/pages/listings/ProductDetails.css:560: trailing whitespace.
+[32m+[m[32m}[m[41m[m
+client/src/pages/listings/ProductDetails.css:561: trailing whitespace.
+[32m+[m[41m[m
+client/src/pages/listings/ProductDetails.css:562: trailing whitespace.
+[32m+[m[32m.btn-report {[m[41m[m
+client/src/pages/listings/ProductDetails.css:563: trailing whitespace.
+[32m+[m[32m  background: rgba(245, 158, 11, 0.14);[m[41m[m
+client/src/pages/listings/ProductDetails.css:564: trailing whitespace.
+[32m+[m[32m  border: 1px solid rgba(245, 158, 11, 0.35);[m[41m[m
+client/src/pages/listings/ProductDetails.css:565: trailing whitespace.
+[32m+[m[32m  color: #fbbf24;[m[41m[m
+client/src/pages/listings/ProductDetails.css:566: trailing whitespace.
+[32m+[m[32m  display: inline-flex;[m[41m[m
+client/src/pages/listings/ProductDetails.css:567: trailing whitespace.
+[32m+[m[32m  align-items: center;[m[41m[m
+client/src/pages/listings/ProductDetails.css:568: trailing whitespace.
+[32m+[m[32m  gap: 6px;[m[41m[m
+client/src/pages/listings/ProductDetails.css:569: trailing whitespace.
+[32m+[m[32m}[m[41m[m
+client/src/pages/listings/ProductDetails.css:570: trailing whitespace.
+[32m+[m[41m[m
+client/src/pages/listings/ProductDetails.css:571: trailing whitespace.
+[32m+[m[32m.btn-report:hover {[m[41m[m
+client/src/pages/listings/ProductDetails.css:572: trailing whitespace.
+[32m+[m[32m  background: rgba(245, 158, 11, 0.24);[m[41m[m
+client/src/pages/listings/ProductDetails.css:573: trailing whitespace.
+[32m+[m[32m}[m[41m[m
+client/src/pages/listings/ProductDetails.css:574: trailing whitespace.
+[32m+[m[41m[m
+client/src/pages/listings/ProductDetails.css:575: trailing whitespace.
+[32m+[m[32m.report-modal-overlay {[m[41m[m
+client/src/pages/listings/ProductDetails.css:576: trailing whitespace.
+[32m+[m[32m  position: fixed;[m[41m[m
+client/src/pages/listings/ProductDetails.css:577: trailing whitespace.
+[32m+[m[32m  inset: 0;[m[41m[m
+client/src/pages/listings/ProductDetails.css:578: trailing whitespace.
+[32m+[m[32m  background: rgba(2, 6, 23, 0.78);[m[41m[m
+client/src/pages/listings/ProductDetails.css:579: trailing whitespace.
+[32m+[m[32m  backdrop-filter: blur(4px);[m[41m[m
+client/src/pages/listings/ProductDetails.css:580: trailing whitespace.
+[32m+[m[32m  display: flex;[m[41m[m
+client/src/pages/listings/ProductDetails.css:581: trailing whitespace.
+[32m+[m[32m  align-items: center;[m[41m[m
+client/src/pages/listings/ProductDetails.css:582: trailing whitespace.
+[32m+[m[32m  justify-content: center;[m[41m[m
+client/src/pages/listings/ProductDetails.css:583: trailing whitespace.
+[32m+[m[32m  padding: 16px;[m[41m[m
+client/src/pages/listings/ProductDetails.css:584: trailing whitespace.
+[32m+[m[32m  z-index: 120;[m[41m[m
+client/src/pages/listings/ProductDetails.css:585: trailing whitespace.
+[32m+[m[32m}[m[41m[m
+client/src/pages/listings/ProductDetails.css:586: trailing whitespace.
+[32m+[m[41m[m
+client/src/pages/listings/ProductDetails.css:587: trailing whitespace.
+[32m+[m[32m.report-modal {[m[41m[m
+client/src/pages/listings/ProductDetails.css:588: trailing whitespace.
+[32m+[m[32m  width: 100%;[m[41m[m
+client/src/pages/listings/ProductDetails.css:589: trailing whitespace.
+[32m+[m[32m  max-width: 460px;[m[41m[m
+client/src/pages/listings/ProductDetails.css:590: trailing whitespace.
+[32m+[m[32m  background: #141929;[m[41m[m
+client/src/pages/listings/ProductDetails.css:591: trailing whitespace.
+[32m+[m[32m  border: 1px solid rgba(255, 255, 255, 0.12);[m[41m[m
+client/src/pages/listings/ProductDetails.css:592: trailing whitespace.
+[32m+[m[32m  border-radius: 14px;[m[41m[m
+client/src/pages/listings/ProductDetails.css:593: trailing whitespace.
+[32m+[m[32m  padding: 22px;[m[41m[m
+client/src/pages/listings/ProductDetails.css:594: trailing whitespace.
+[32m+[m[32m  color: #f8fafc;[m[41m[m
+client/src/pages/listings/ProductDetails.css:595: trailing whitespace.
+[32m+[m[32m}[m[41m[m
+client/src/pages/listings/ProductDetails.css:596: trailing whitespace.
+[32m+[m[41m[m
+client/src/pages/listings/ProductDetails.css:597: trailing whitespace.
+[32m+[m[32m.report-modal-header {[m[41m[m
+client/src/pages/listings/ProductDetails.css:598: trailing whitespace.
+[32m+[m[32m  display: flex;[m[41m[m
+client/src/pages/listings/ProductDetails.css:599: trailing whitespace.
+[32m+[m[32m  align-items: center;[m[41m[m
+client/src/pages/listings/ProductDetails.css:600: trailing whitespace.
+[32m+[m[32m  justify-content: space-between;[m[41m[m
+client/src/pages/listings/ProductDetails.css:601: trailing whitespace.
+[32m+[m[32m  margin-bottom: 14px;[m[41m[m
+client/src/pages/listings/ProductDetails.css:602: trailing whitespace.
+[32m+[m[32m}[m[41m[m
+client/src/pages/listings/ProductDetails.css:603: trailing whitespace.
+[32m+[m[41m[m
+client/src/pages/listings/ProductDetails.css:604: trailing whitespace.
+[32m+[m[32m.report-modal-header h3 {[m[41m[m
+client/src/pages/listings/ProductDetails.css:605: trailing whitespace.
+[32m+[m[32m  margin: 0;[m[41m[m
+client/src/pages/listings/ProductDetails.css:606: trailing whitespace.
+[32m+[m[32m  font-size: 1.1rem;[m[41m[m
+client/src/pages/listings/ProductDetails.css:607: trailing whitespace.
+[32m+[m[32m}[m[41m[m
+client/src/pages/listings/ProductDetails.css:608: trailing whitespace.
+[32m+[m[41m[m
+client/src/pages/listings/ProductDetails.css:609: trailing whitespace.
+[32m+[m[32m.report-close-btn {[m[41m[m
+client/src/pages/listings/ProductDetails.css:610: trailing whitespace.
+[32m+[m[32m  background: transparent;[m[41m[m
+client/src/pages/listings/ProductDetails.css:611: trailing whitespace.
+[32m+[m[32m  border: 1px solid rgba(255, 255, 255, 0.12);[m[41m[m
+client/src/pages/listings/ProductDetails.css:612: trailing whitespace.
+[32m+[m[32m  color: #cbd5e1;[m[41m[m
+client/src/pages/listings/ProductDetails.css:613: trailing whitespace.
+[32m+[m[32m  border-radius: 8px;[m[41m[m
+client/src/pages/listings/ProductDetails.css:614: trailing whitespace.
+[32m+[m[32m  width: 32px;[m[41m[m
+client/src/pages/listings/ProductDetails.css:615: trailing whitespace.
+[32m+[m[32m  height: 32px;[m[41m[m
+client/src/pages/listings/ProductDetails.css:616: trailing whitespace.
+[32m+[m[32m  display: inline-flex;[m[41m[m
+client/src/pages/listings/ProductDetails.css:617: trailing whitespace.
+[32m+[m[32m  align-items: center;[m[41m[m
+client/src/pages/listings/ProductDetails.css:618: trailing whitespace.
+[32m+[m[32m  justify-content: center;[m[41m[m
+client/src/pages/listings/ProductDetails.css:619: trailing whitespace.
+[32m+[m[32m  cursor: pointer;[m[41m[m
+client/src/pages/listings/ProductDetails.css:620: trailing whitespace.
+[32m+[m[32m}[m[41m[m
+client/src/pages/listings/ProductDetails.css:621: trailing whitespace.
+[32m+[m[41m[m
+client/src/pages/listings/ProductDetails.css:622: trailing whitespace.
+[32m+[m[32m.report-form {[m[41m[m
+client/src/pages/listings/ProductDetails.css:623: trailing whitespace.
+[32m+[m[32m  display: flex;[m[41m[m
+client/src/pages/listings/ProductDetails.css:624: trailing whitespace.
+[32m+[m[32m  flex-direction: column;[m[41m[m
+client/src/pages/listings/ProductDetails.css:625: trailing whitespace.
+[32m+[m[32m  gap: 12px;[m[41m[m
+client/src/pages/listings/ProductDetails.css:626: trailing whitespace.
+[32m+[m[32m}[m[41m[m
+client/src/pages/listings/ProductDetails.css:627: trailing whitespace.
+[32m+[m[41m[m
+client/src/pages/listings/ProductDetails.css:628: trailing whitespace.
+[32m+[m[32m.report-field {[m[41m[m
+client/src/pages/listings/ProductDetails.css:629: trailing whitespace.
+[32m+[m[32m  display: flex;[m[41m[m
+client/src/pages/listings/ProductDetails.css:630: trailing whitespace.
+[32m+[m[32m  flex-direction: column;[m[41m[m
+client/src/pages/listings/ProductDetails.css:631: trailing whitespace.
+[32m+[m[32m  gap: 6px;[m[41m[m
+client/src/pages/listings/ProductDetails.css:632: trailing whitespace.
+[32m+[m[32m}[m[41m[m
+client/src/pages/listings/ProductDetails.css:633: trailing whitespace.
+[32m+[m[41m[m
+client/src/pages/listings/ProductDetails.css:634: trailing whitespace.
+[32m+[m[32m.report-field label {[m[41m[m
+client/src/pages/listings/ProductDetails.css:635: trailing whitespace.
+[32m+[m[32m  font-size: 0.85rem;[m[41m[m
+client/src/pages/listings/ProductDetails.css:636: trailing whitespace.
+[32m+[m[32m  color: #cbd5e1;[m[41m[m
+client/src/pages/listings/ProductDetails.css:637: trailing whitespace.
+[32m+[m[32m  font-weight: 600;[m[41m[m
+client/src/pages/listings/ProductDetails.css:638: trailing whitespace.
+[32m+[m[32m}[m[41m[m
+client/src/pages/listings/ProductDetails.css:639: trailing whitespace.
+[32m+[m[41m[m
+client/src/pages/listings/ProductDetails.css:640: trailing whitespace.
+[32m+[m[32m.report-field select,[m[41m[m
+client/src/pages/listings/ProductDetails.css:641: trailing whitespace.
+[32m+[m[32m.report-field textarea {[m[41m[m
+client/src/pages/listings/ProductDetails.css:642: trailing whitespace.
+[32m+[m[32m  background: #0f1422;[m[41m[m
+client/src/pages/listings/ProductDetails.css:643: trailing whitespace.
+[32m+[m[32m  border: 1px solid rgba(255, 255, 255, 0.14);[m[41m[m
+client/src/pages/listings/ProductDetails.css:644: trailing whitespace.
+[32m+[m[32m  color: #f8fafc;[m[41m[m
+client/src/pages/listings/ProductDetails.css:645: trailing whitespace.
+[32m+[m[32m  border-radius: 8px;[m[41m[m
+client/src/pages/listings/ProductDetails.css:646: trailing whitespace.
+[32m+[m[32m  padding: 9px 11px;[m[41m[m
+client/src/pages/listings/ProductDetails.css:647: trailing whitespace.
+[32m+[m[32m  font-size: 0.9rem;[m[41m[m
+client/src/pages/listings/ProductDetails.css:648: trailing whitespace.
+[32m+[m[32m  font-family: inherit;[m[41m[m
+client/src/pages/listings/ProductDetails.css:649: trailing whitespace.
+[32m+[m[32m}[m[41m[m
+client/src/pages/listings/ProductDetails.css:650: trailing whitespace.
+[32m+[m[41m[m
+client/src/pages/listings/ProductDetails.css:651: trailing whitespace.
+[32m+[m[32m.report-alert {[m[41m[m
+client/src/pages/listings/ProductDetails.css:652: trailing whitespace.
+[32m+[m[32m  padding: 10px 12px;[m[41m[m
+client/src/pages/listings/ProductDetails.css:653: trailing whitespace.
+[32m+[m[32m  border-radius: 8px;[m[41m[m
+client/src/pages/listings/ProductDetails.css:654: trailing whitespace.
+[32m+[m[32m  font-size: 0.85rem;[m[41m[m
+client/src/pages/listings/ProductDetails.css:655: trailing whitespace.
+[32m+[m[32m}[m[41m[m
+client/src/pages/listings/ProductDetails.css:656: trailing whitespace.
+[32m+[m[41m[m
+client/src/pages/listings/ProductDetails.css:657: trailing whitespace.
+[32m+[m[32m.report-alert-error {[m[41m[m
+client/src/pages/listings/ProductDetails.css:658: trailing whitespace.
+[32m+[m[32m  background: rgba(239, 68, 68, 0.14);[m[41m[m
+client/src/pages/listings/ProductDetails.css:659: trailing whitespace.
+[32m+[m[32m  border: 1px solid rgba(239, 68, 68, 0.32);[m[41m[m
+client/src/pages/listings/ProductDetails.css:660: trailing whitespace.
+[32m+[m[32m  color: #fca5a5;[m[41m[m
+client/src/pages/listings/ProductDetails.css:661: trailing whitespace.
+[32m+[m[32m}[m[41m[m
+client/src/pages/listings/ProductDetails.css:662: trailing whitespace.
+[32m+[m[41m[m
+client/src/pages/listings/ProductDetails.css:663: trailing whitespace.
+[32m+[m[32m.report-alert-success {[m[41m[m
+client/src/pages/listings/ProductDetails.css:664: trailing whitespace.
+[32m+[m[32m  background: rgba(16, 185, 129, 0.14);[m[41m[m
+client/src/pages/listings/ProductDetails.css:665: trailing whitespace.
+[32m+[m[32m  border: 1px solid rgba(16, 185, 129, 0.32);[m[41m[m
+client/src/pages/listings/ProductDetails.css:666: trailing whitespace.
+[32m+[m[32m  color: #6ee7b7;[m[41m[m
+client/src/pages/listings/ProductDetails.css:667: trailing whitespace.
+[32m+[m[32m}[m[41m[m
+client/src/pages/listings/ProductDetails.css:668: trailing whitespace.
+[32m+[m[41m[m
+client/src/pages/listings/ProductDetails.css:669: trailing whitespace.
+[32m+[m[32m.report-modal-actions {[m[41m[m
+client/src/pages/listings/ProductDetails.css:670: trailing whitespace.
+[32m+[m[32m  display: flex;[m[41m[m
+client/src/pages/listings/ProductDetails.css:671: trailing whitespace.
+[32m+[m[32m  justify-content: flex-end;[m[41m[m
+client/src/pages/listings/ProductDetails.css:672: trailing whitespace.
+[32m+[m[32m  gap: 10px;[m[41m[m
+client/src/pages/listings/ProductDetails.css:673: trailing whitespace.
+[32m+[m[32m  margin-top: 6px;[m[41m[m
+client/src/pages/listings/ProductDetails.css:674: trailing whitespace.
+[32m+[m[32m}[m[41m[m
+client/src/pages/listings/ProductDetails.css:675: trailing whitespace.
+[32m+[m[41m[m
+client/src/pages/listings/ProductDetails.css:676: trailing whitespace.
+[32m+[m[32m.btn-report-submit {[m[41m[m
+client/src/pages/listings/ProductDetails.css:677: trailing whitespace.
+[32m+[m[32m  background: #6366f1;[m[41m[m
+client/src/pages/listings/ProductDetails.css:678: trailing whitespace.
+[32m+[m[32m  color: #ffffff;[m[41m[m
+client/src/pages/listings/ProductDetails.css:679: trailing whitespace.
+[32m+[m[32m  border: none;[m[41m[m
+client/src/pages/listings/ProductDetails.css:680: trailing whitespace.
+[32m+[m[32m  text-decoration: none;[m[41m[m
+client/src/pages/listings/ProductDetails.css:681: trailing whitespace.
+[32m+[m[32m  display: inline-flex;[m[41m[m
+client/src/pages/listings/ProductDetails.css:682: trailing whitespace.
+[32m+[m[32m  align-items: center;[m[41m[m
+client/src/pages/listings/ProductDetails.css:683: trailing whitespace.
+[32m+[m[32m  justify-content: center;[m[41m[m
+client/src/pages/listings/ProductDetails.css:684: trailing whitespace.
+[32m+[m[32m}[m[41m[m
+client/src/pages/listings/ProductDetails.css:685: trailing whitespace.
+[32m+[m[41m[m
+client/src/pages/listings/ProductDetails.css:686: trailing whitespace.
+[32m+[m[32m.report-auth-notice p {[m[41m[m
+client/src/pages/listings/ProductDetails.css:687: trailing whitespace.
+[32m+[m[32m  margin: 0 0 14px;[m[41m[m
+client/src/pages/listings/ProductDetails.css:688: trailing whitespace.
+[32m+[m[32m  color: #cbd5e1;[m[41m[m
+client/src/pages/listings/ProductDetails.css:689: trailing whitespace.
+[32m+[m[32m  font-size: 0.95rem;[m[41m[m
+client/src/pages/listings/ProductDetails.css:690: trailing whitespace.
+[32m+[m[32m}[m[41m[m
+client/src/pages/listings/ProductDetails.tsx:1: trailing whitespace.
+[32m+[m[32mimport { useContext, useEffect, useState, type FormEvent } from "react";[m[41m[m
+client/src/pages/listings/ProductDetails.tsx:3: trailing whitespace.
+[32m+[m[32mimport { Link, useNavigate, useParams } from "react-router-dom";[m[41m[m
+client/src/pages/listings/ProductDetails.tsx:4: trailing whitespace.
+[32m+[m[32mimport { Flag, X } from "lucide-react";[m[41m[m
+client/src/pages/listings/ProductDetails.tsx:13: trailing whitespace.
+[32m+[m[32mimport { AuthContext } from "../../context/AuthContext";[m[41m[m
+client/src/pages/listings/ProductDetails.tsx:14: trailing whitespace.
+[32m+[m[32mimport { createReportApi, type ReportTargetType } from "../../services/reports.api";[m[41m[m
+client/src/pages/listings/ProductDetails.tsx:15: trailing whitespace.
+[32m+[m[32mimport type { ReportReason } from "../../services/admin.api";[m[41m[m
+client/src/pages/listings/ProductDetails.tsx:25: trailing whitespace.
+[32m+[m[32m  const { user } = useContext(AuthContext);[m[41m[m
+client/src/pages/listings/ProductDetails.tsx:28: trailing whitespace.
+[32m+[m[32m  const [reportOpen, setReportOpen] = useState(false);[m[41m[m
+client/src/pages/listings/ProductDetails.tsx:29: trailing whitespace.
+[32m+[m[32m  const [reportTargetType, setReportTargetType] = useState<ReportTargetType>("listing");[m[41m[m
+client/src/pages/listings/ProductDetails.tsx:30: trailing whitespace.
+[32m+[m[32m  const [reportReason, setReportReason] = useState<ReportReason>("spam_scam");[m[41m[m
+client/src/pages/listings/ProductDetails.tsx:31: trailing whitespace.
+[32m+[m[32m  const [reportDetails, setReportDetails] = useState("");[m[41m[m
+client/src/pages/listings/ProductDetails.tsx:32: trailing whitespace.
+[32m+[m[32m  const [reportSubmitting, setReportSubmitting] = useState(false);[m[41m[m
+client/src/pages/listings/ProductDetails.tsx:33: trailing whitespace.
+[32m+[m[32m  const [reportError, setReportError] = useState("");[m[41m[m
+client/src/pages/listings/ProductDetails.tsx:34: trailing whitespace.
+[32m+[m[32m  const [reportSuccess, setReportSuccess] = useState("");[m[41m[m
+client/src/pages/listings/ProductDetails.tsx:35: trailing whitespace.
+[32m+[m[41m[m
+client/src/pages/listings/ProductDetails.tsx:121: trailing whitespace.
+[32m+[m[32m  const viewerId = user?._id || user?.id;[m[41m[m
+client/src/pages/listings/ProductDetails.tsx:122: trailing whitespace.
+[32m+[m[32m  const isOwner = Boolean(viewerId && list.seller?._id && viewerId === list.seller._id);[m[41m[m
+client/src/pages/listings/ProductDetails.tsx:123: trailing whitespace.
+[32m+[m[41m[m
+client/src/pages/listings/ProductDetails.tsx:124: trailing whitespace.
+[32m+[m[32m  const handleOpenReport = () => {[m[41m[m
+client/src/pages/listings/ProductDetails.tsx:125: trailing whitespace.
+[32m+[m[32m    setReportTargetType("listing");[m[41m[m
+client/src/pages/listings/ProductDetails.tsx:126: trailing whitespace.
+[32m+[m[32m    setReportReason("spam_scam");[m[41m[m
+client/src/pages/listings/ProductDetails.tsx:127: trailing whitespace.
+[32m+[m[32m    setReportDetails("");[m[41m[m
+client/src/pages/listings/ProductDetails.tsx:128: trailing whitespace.
+[32m+[m[32m    setReportError("");[m[41m[m
+client/src/pages/listings/ProductDetails.tsx:129: trailing whitespace.
+[32m+[m[32m    setReportSuccess("");[m[41m[m
+client/src/pages/listings/ProductDetails.tsx:130: trailing whitespace.
+[32m+[m[32m    setReportOpen(true);[m[41m[m
+client/src/pages/listings/ProductDetails.tsx:131: trailing whitespace.
+[32m+[m[32m  };[m[41m[m
+client/src/pages/listings/ProductDetails.tsx:132: trailing whitespace.
+[32m+[m[41m[m
+client/src/pages/listings/ProductDetails.tsx:133: trailing whitespace.
+[32m+[m[32m  const handleSubmitReport = async (e: FormEvent) => {[m[41m[m
+client/src/pages/listings/ProductDetails.tsx:134: trailing whitespace.
+[32m+[m[32m    e.preventDefault();[m[41m[m
+client/src/pages/listings/ProductDetails.tsx:135: trailing whitespace.
+[32m+[m[32m    const targetId = reportTargetType === "listing" ? list._id : list.seller?._id;[m[41m[m
+client/src/pages/listings/ProductDetails.tsx:136: trailing whitespace.
+[32m+[m[32m    if (!targetId) {[m[41m[m
+client/src/pages/listings/ProductDetails.tsx:137: trailing whitespace.
+[32m+[m[32m      setReportError("Target could not be identified.");[m[41m[m
+client/src/pages/listings/ProductDetails.tsx:138: trailing whitespace.
+[32m+[m[32m      return;[m[41m[m
+client/src/pages/listings/ProductDetails.tsx:139: trailing whitespace.
+[32m+[m[32m    }[m[41m[m
+client/src/pages/listings/ProductDetails.tsx:140: trailing whitespace.
+[32m+[m[32m    try {[m[41m[m
+client/src/pages/listings/ProductDetails.tsx:141: trailing whitespace.
+[32m+[m[32m      setReportSubmitting(true);[m[41m[m
+client/src/pages/listings/ProductDetails.tsx:142: trailing whitespace.
+[32m+[m[32m      setReportError("");[m[41m[m
+client/src/pages/listings/ProductDetails.tsx:143: trailing whitespace.
+[32m+[m[32m      await createReportApi({[m[41m[m
+client/src/pages/listings/ProductDetails.tsx:144: trailing whitespace.
+[32m+[m[32m        targetType: reportTargetType,[m[41m[m
+client/src/pages/listings/ProductDetails.tsx:145: trailing whitespace.
+[32m+[m[32m        target: targetId,[m[41m[m
+client/src/pages/listings/ProductDetails.tsx:146: trailing whitespace.
+[32m+[m[32m        reason: reportReason,[m[41m[m
+client/src/pages/listings/ProductDetails.tsx:147: trailing whitespace.
+[32m+[m[32m        ...(reportDetails.trim() ? { details: reportDetails.trim() } : {}),[m[41m[m
+client/src/pages/listings/ProductDetails.tsx:148: trailing whitespace.
+[32m+[m[32m      });[m[41m[m
+client/src/pages/listings/ProductDetails.tsx:149: trailing whitespace.
+[32m+[m[32m      setReportSuccess("Your report has been submitted for admin review.");[m[41m[m
+client/src/pages/listings/ProductDetails.tsx:150: trailing whitespace.
+[32m+[m[32m      setReportDetails("");[m[41m[m
+client/src/pages/listings/ProductDetails.tsx:151: trailing whitespace.
+[32m+[m[32m    } catch (err: any) {[m[41m[m
+client/src/pages/listings/ProductDetails.tsx:152: trailing whitespace.
+[32m+[m[32m      setReportError([m[41m[m
+client/src/pages/listings/ProductDetails.tsx:153: trailing whitespace.
+[32m+[m[32m        err?.response?.data?.error ||[m[41m[m
+client/src/pages/listings/ProductDetails.tsx:154: trailing whitespace.
+[32m+[m[32m          err?.response?.data?.message ||[m[41m[m
+client/src/pages/listings/ProductDetails.tsx:155: trailing whitespace.
+[32m+[m[32m          "Could not submit report"[m[41m[m
+client/src/pages/listings/ProductDetails.tsx:156: trailing whitespace.
+[32m+[m[32m      );[m[41m[m
+client/src/pages/listings/ProductDetails.tsx:157: trailing whitespace.
+[32m+[m[32m    } finally {[m[41m[m
+client/src/pages/listings/ProductDetails.tsx:158: trailing whitespace.
+[32m+[m[32m      setReportSubmitting(false);[m[41m[m
+client/src/pages/listings/ProductDetails.tsx:159: trailing whitespace.
+[32m+[m[32m    }[m[41m[m
+client/src/pages/listings/ProductDetails.tsx:160: trailing whitespace.
+[32m+[m[32m  };[m[41m[m
+client/src/pages/listings/ProductDetails.tsx:197: trailing whitespace.
+[32m+[m[32m          {list.approvalStatus === "rejected" && list.rejectionReason && ([m[41m[m
+client/src/pages/listings/ProductDetails.tsx:198: trailing whitespace.
+[32m+[m[32m            <div className="rejection-banner">[m[41m[m
+client/src/pages/listings/ProductDetails.tsx:199: trailing whitespace.
+[32m+[m[32m              <strong>Moderation feedback:</strong> {list.rejectionReason}[m[41m[m
+client/src/pages/listings/ProductDetails.tsx:200: trailing whitespace.
+[32m+[m[32m            </div>[m[41m[m
+client/src/pages/listings/ProductDetails.tsx:201: trailing whitespace.
+[32m+[m[32m          )}[m[41m[m
+client/src/pages/listings/ProductDetails.tsx:272: trailing whitespace.
+[32m+[m[32m            {!isOwner && ([m[41m[m
+client/src/pages/listings/ProductDetails.tsx:273: trailing whitespace.
+[32m+[m[32m              <button type="button" className="btn btn-report" onClick={handleOpenReport}>[m[41m[m
+client/src/pages/listings/ProductDetails.tsx:274: trailing whitespace.
+[32m+[m[32m                <Flag size={15} /> Report[m[41m[m
+client/src/pages/listings/ProductDetails.tsx:275: trailing whitespace.
+[32m+[m[32m              </button>[m[41m[m
+client/src/pages/listings/ProductDetails.tsx:276: trailing whitespace.
+[32m+[m[32m            )}[m[41m[m
+client/src/pages/listings/ProductDetails.tsx:357: trailing whitespace.
+[32m+[m[32m      {reportOpen && ([m[41m[m
+client/src/pages/listings/ProductDetails.tsx:358: trailing whitespace.
+[32m+[m[32m        <div className="report-modal-overlay" role="dialog" aria-modal="true">[m[41m[m
+client/src/pages/listings/ProductDetails.tsx:359: trailing whitespace.
+[32m+[m[32m          <div className="report-modal">[m[41m[m
+client/src/pages/listings/ProductDetails.tsx:360: trailing whitespace.
+[32m+[m[32m            <div className="report-modal-header">[m[41m[m
+client/src/pages/listings/ProductDetails.tsx:361: trailing whitespace.
+[32m+[m[32m              <h3>Submit Safety Report</h3>[m[41m[m
+client/src/pages/listings/ProductDetails.tsx:362: trailing whitespace.
+[32m+[m[32m              <button[m[41m[m
+client/src/pages/listings/ProductDetails.tsx:363: trailing whitespace.
+[32m+[m[32m                type="button"[m[41m[m
+client/src/pages/listings/ProductDetails.tsx:364: trailing whitespace.
+[32m+[m[32m                className="report-close-btn"[m[41m[m
+client/src/pages/listings/ProductDetails.tsx:365: trailing whitespace.
+[32m+[m[32m                onClick={() => setReportOpen(false)}[m[41m[m
+client/src/pages/listings/ProductDetails.tsx:366: trailing whitespace.
+[32m+[m[32m                aria-label="Close report dialog"[m[41m[m
+client/src/pages/listings/ProductDetails.tsx:367: trailing whitespace.
+[32m+[m[32m              >[m[41m[m
+client/src/pages/listings/ProductDetails.tsx:368: trailing whitespace.
+[32m+[m[32m                <X size={16} />[m[41m[m
+client/src/pages/listings/ProductDetails.tsx:369: trailing whitespace.
+[32m+[m[32m              </button>[m[41m[m
+client/src/pages/listings/ProductDetails.tsx:370: trailing whitespace.
+[32m+[m[32m            </div>[m[41m[m
+client/src/pages/listings/ProductDetails.tsx:371: trailing whitespace.
+[32m+[m[41m[m
+client/src/pages/listings/ProductDetails.tsx:372: trailing whitespace.
+[32m+[m[32m            {!user ? ([m[41m[m
+client/src/pages/listings/ProductDetails.tsx:373: trailing whitespace.
+[32m+[m[32m              <div className="report-auth-notice">[m[41m[m
+client/src/pages/listings/ProductDetails.tsx:374: trailing whitespace.
+[32m+[m[32m                <p>Please sign in to report a listing or seller.</p>[m[41m[m
+client/src/pages/listings/ProductDetails.tsx:375: trailing whitespace.
+[32m+[m[32m                <div className="report-modal-actions">[m[41m[m
+client/src/pages/listings/ProductDetails.tsx:376: trailing whitespace.
+[32m+[m[32m                  <button[m[41m[m
+client/src/pages/listings/ProductDetails.tsx:377: trailing whitespace.
+[32m+[m[32m                    type="button"[m[41m[m
+client/src/pages/listings/ProductDetails.tsx:378: trailing whitespace.
+[32m+[m[32m                    className="btn btn-outline"[m[41m[m
+client/src/pages/listings/ProductDetails.tsx:379: trailing whitespace.
+[32m+[m[32m                    onClick={() => setReportOpen(false)}[m[41m[m
+client/src/pages/listings/ProductDetails.tsx:380: trailing whitespace.
+[32m+[m[32m                  >[m[41m[m
+client/src/pages/listings/ProductDetails.tsx:381: trailing whitespace.
+[32m+[m[32m                    Close[m[41m[m
+client/src/pages/listings/ProductDetails.tsx:382: trailing whitespace.
+[32m+[m[32m                  </button>[m[41m[m
+client/src/pages/listings/ProductDetails.tsx:383: trailing whitespace.
+[32m+[m[32m                  <Link to="/login" className="btn btn-report-submit">[m[41m[m
+client/src/pages/listings/ProductDetails.tsx:384: trailing whitespace.
+[32m+[m[32m                    Go to Login[m[41m[m
+client/src/pages/listings/ProductDetails.tsx:385: trailing whitespace.
+[32m+[m[32m                  </Link>[m[41m[m
+client/src/pages/listings/ProductDetails.tsx:386: trailing whitespace.
+[32m+[m[32m                </div>[m[41m[m
+client/src/pages/listings/ProductDetails.tsx:387: trailing whitespace.
+[32m+[m[32m              </div>[m[41m[m
+client/src/pages/listings/ProductDetails.tsx:388: trailing whitespace.
+[32m+[m[32m            ) : ([m[41m[m
+client/src/pages/listings/ProductDetails.tsx:389: trailing whitespace.
+[32m+[m[32m              <form onSubmit={handleSubmitReport} className="report-form">[m[41m[m
+client/src/pages/listings/ProductDetails.tsx:390: trailing whitespace.
+[32m+[m[32m                {reportError && <div className="report-alert report-alert-error">{reportError}</div>}[m[41m[m
+client/src/pages/listings/ProductDetails.tsx:391: trailing whitespace.
+[32m+[m[32m                {reportSuccess && ([m[41m[m
+client/src/pages/listings/ProductDetails.tsx:392: trailing whitespace.
+[32m+[m[32m                  <div className="report-alert report-alert-success">{reportSuccess}</div>[m[41m[m
+client/src/pages/listings/ProductDetails.tsx:393: trailing whitespace.
+[32m+[m[32m                )}[m[41m[m
+client/src/pages/listings/ProductDetails.tsx:394: trailing whitespace.
+[32m+[m[41m[m
+client/src/pages/listings/ProductDetails.tsx:395: trailing whitespace.
+[32m+[m[32m                <div className="report-field">[m[41m[m
+client/src/pages/listings/ProductDetails.tsx:396: trailing whitespace.
+[32m+[m[32m                  <label htmlFor="report-target-type">What are you reporting?</label>[m[41m[m
+client/src/pages/listings/ProductDetails.tsx:397: trailing whitespace.
+[32m+[m[32m                  <select[m[41m[m
+client/src/pages/listings/ProductDetails.tsx:398: trailing whitespace.
+[32m+[m[32m                    id="report-target-type"[m[41m[m
+client/src/pages/listings/ProductDetails.tsx:399: trailing whitespace.
+[32m+[m[32m                    value={reportTargetType}[m[41m[m
+client/src/pages/listings/ProductDetails.tsx:400: trailing whitespace.
+[32m+[m[32m                    onChange={(e) => setReportTargetType(e.target.value as ReportTargetType)}[m[41m[m
+client/src/pages/listings/ProductDetails.tsx:401: trailing whitespace.
+[32m+[m[32m                  >[m[41m[m
+client/src/pages/listings/ProductDetails.tsx:402: trailing whitespace.
+[32m+[m[32m                    <option value="listing">This listing ({list.title})</option>[m[41m[m
+client/src/pages/listings/ProductDetails.tsx:403: trailing whitespace.
+[32m+[m[32m                    {list.seller?._id && ([m[41m[m
+client/src/pages/listings/ProductDetails.tsx:404: trailing whitespace.
+[32m+[m[32m                      <option value="user">[m[41m[m
+client/src/pages/listings/ProductDetails.tsx:405: trailing whitespace.
+[32m+[m[32m                        This seller ({list.seller?.name || "Student"})[m[41m[m
+client/src/pages/listings/ProductDetails.tsx:406: trailing whitespace.
+[32m+[m[32m                      </option>[m[41m[m
+client/src/pages/listings/ProductDetails.tsx:407: trailing whitespace.
+[32m+[m[32m                    )}[m[41m[m
+client/src/pages/listings/ProductDetails.tsx:408: trailing whitespace.
+[32m+[m[32m                  </select>[m[41m[m
+client/src/pages/listings/ProductDetails.tsx:409: trailing whitespace.
+[32m+[m[32m                </div>[m[41m[m
+client/src/pages/listings/ProductDetails.tsx:410: trailing whitespace.
+[32m+[m[41m[m
+client/src/pages/listings/ProductDetails.tsx:411: trailing whitespace.
+[32m+[m[32m                <div className="report-field">[m[41m[m
+client/src/pages/listings/ProductDetails.tsx:412: trailing whitespace.
+[32m+[m[32m                  <label htmlFor="report-reason-select">Reason</label>[m[41m[m
+client/src/pages/listings/ProductDetails.tsx:413: trailing whitespace.
+[32m+[m[32m                  <select[m[41m[m
+client/src/pages/listings/ProductDetails.tsx:414: trailing whitespace.
+[32m+[m[32m                    id="report-reason-select"[m[41m[m
+client/src/pages/listings/ProductDetails.tsx:415: trailing whitespace.
+[32m+[m[32m                    value={reportReason}[m[41m[m
+client/src/pages/listings/ProductDetails.tsx:416: trailing whitespace.
+[32m+[m[32m                    onChange={(e) => setReportReason(e.target.value as ReportReason)}[m[41m[m
+client/src/pages/listings/ProductDetails.tsx:417: trailing whitespace.
+[32m+[m[32m                  >[m[41m[m
+client/src/pages/listings/ProductDetails.tsx:418: trailing whitespace.
+[32m+[m[32m                    <option value="prohibited_item">Prohibited item</option>[m[41m[m
+client/src/pages/listings/ProductDetails.tsx:419: trailing whitespace.
+[32m+[m[32m                    <option value="spam_scam">Spam or scam</option>[m[41m[m
+client/src/pages/listings/ProductDetails.tsx:420: trailing whitespace.
+[32m+[m[32m                    <option value="inappropriate_content">Inappropriate content</option>[m[41m[m
+client/src/pages/listings/ProductDetails.tsx:421: trailing whitespace.
+[32m+[m[32m                    <option value="fake_account">Fake account</option>[m[41m[m
+client/src/pages/listings/ProductDetails.tsx:422: trailing whitespace.
+[32m+[m[32m                    <option value="other">Other</option>[m[41m[m
+client/src/pages/listings/ProductDetails.tsx:423: trailing whitespace.
+[32m+[m[32m                  </select>[m[41m[m
+client/src/pages/listings/ProductDetails.tsx:424: trailing whitespace.
+[32m+[m[32m                </div>[m[41m[m
+client/src/pages/listings/ProductDetails.tsx:425: trailing whitespace.
+[32m+[m[41m[m
+client/src/pages/listings/ProductDetails.tsx:426: trailing whitespace.
+[32m+[m[32m                <div className="report-field">[m[41m[m
+client/src/pages/listings/ProductDetails.tsx:427: trailing whitespace.
+[32m+[m[32m                  <label htmlFor="report-details-input">Additional details (optional)</label>[m[41m[m
+client/src/pages/listings/ProductDetails.tsx:428: trailing whitespace.
+[32m+[m[32m                  <textarea[m[41m[m
+client/src/pages/listings/ProductDetails.tsx:429: trailing whitespace.
+[32m+[m[32m                    id="report-details-input"[m[41m[m
+client/src/pages/listings/ProductDetails.tsx:430: trailing whitespace.
+[32m+[m[32m                    rows={3}[m[41m[m
+client/src/pages/listings/ProductDetails.tsx:431: trailing whitespace.
+[32m+[m[32m                    maxLength={1000}[m[41m[m
+client/src/pages/listings/ProductDetails.tsx:432: trailing whitespace.
+[32m+[m[32m                    placeholder="Describe the issue for the moderation team..."[m[41m[m
+client/src/pages/listings/ProductDetails.tsx:433: trailing whitespace.
+[32m+[m[32m                    value={reportDetails}[m[41m[m
+client/src/pages/listings/ProductDetails.tsx:434: trailing whitespace.
+[32m+[m[32m                    onChange={(e) => setReportDetails(e.target.value)}[m[41m[m
+client/src/pages/listings/ProductDetails.tsx:435: trailing whitespace.
+[32m+[m[32m                  />[m[41m[m
+client/src/pages/listings/ProductDetails.tsx:436: trailing whitespace.
+[32m+[m[32m                </div>[m[41m[m
+client/src/pages/listings/ProductDetails.tsx:437: trailing whitespace.
+[32m+[m[41m[m
+client/src/pages/listings/ProductDetails.tsx:438: trailing whitespace.
+[32m+[m[32m                <div className="report-modal-actions">[m[41m[m
+client/src/pages/listings/ProductDetails.tsx:439: trailing whitespace.
+[32m+[m[32m                  <button[m[41m[m
+client/src/pages/listings/ProductDetails.tsx:440: trailing whitespace.
+[32m+[m[32m                    type="button"[m[41m[m
+client/src/pages/listings/ProductDetails.tsx:441: trailing whitespace.
+[32m+[m[32m                    className="btn btn-outline"[m[41m[m
+client/src/pages/listings/ProductDetails.tsx:442: trailing whitespace.
+[32m+[m[32m                    onClick={() => setReportOpen(false)}[m[41m[m
+client/src/pages/listings/ProductDetails.tsx:443: trailing whitespace.
+[32m+[m[32m                  >[m[41m[m
+client/src/pages/listings/ProductDetails.tsx:444: trailing whitespace.
+[32m+[m[32m                    Cancel[m[41m[m
+client/src/pages/listings/ProductDetails.tsx:445: trailing whitespace.
+[32m+[m[32m                  </button>[m[41m[m
+client/src/pages/listings/ProductDetails.tsx:446: trailing whitespace.
+[32m+[m[32m                  <button[m[41m[m
+client/src/pages/listings/ProductDetails.tsx:447: trailing whitespace.
+[32m+[m[32m                    type="submit"[m[41m[m
+client/src/pages/listings/ProductDetails.tsx:448: trailing whitespace.
+[32m+[m[32m                    className="btn btn-report-submit"[m[41m[m
+client/src/pages/listings/ProductDetails.tsx:449: trailing whitespace.
+[32m+[m[32m                    disabled={reportSubmitting}[m[41m[m
+client/src/pages/listings/ProductDetails.tsx:450: trailing whitespace.
+[32m+[m[32m                  >[m[41m[m
+client/src/pages/listings/ProductDetails.tsx:451: trailing whitespace.
+[32m+[m[32m                    {reportSubmitting ? "Submitting..." : "Submit Report"}[m[41m[m
+client/src/pages/listings/ProductDetails.tsx:452: trailing whitespace.
+[32m+[m[32m                  </button>[m[41m[m
+client/src/pages/listings/ProductDetails.tsx:453: trailing whitespace.
+[32m+[m[32m                </div>[m[41m[m
+client/src/pages/listings/ProductDetails.tsx:454: trailing whitespace.
+[32m+[m[32m              </form>[m[41m[m
+client/src/pages/listings/ProductDetails.tsx:455: trailing whitespace.
+[32m+[m[32m            )}[m[41m[m
+client/src/pages/listings/ProductDetails.tsx:456: trailing whitespace.
+[32m+[m[32m          </div>[m[41m[m
+client/src/pages/listings/ProductDetails.tsx:457: trailing whitespace.
+[32m+[m[32m        </div>[m[41m[m
+client/src/pages/listings/ProductDetails.tsx:458: trailing whitespace.
+[32m+[m[32m      )}[m[41m[m
+client/src/pages/listings/ReviewPanal.tsx:2: trailing whitespace.
+[32m+[m[32mimport { useState } from "react";[m[41m[m
+client/src/routes/AppRoutes.tsx:6: trailing whitespace.
+[32m+[m[32mimport { AdminLogin } from "../pages/auth/AdminLogin";[m[41m[m
+client/src/routes/AppRoutes.tsx:9: trailing whitespace.
+[32m+[m[32mimport { AdminLayout } from "../layouts/AdminLayout";[m[41m[m
+client/src/routes/AppRoutes.tsx:10: trailing whitespace.
+[32m+[m[32mimport { AdminRoute } from "./AdminRoute";[m[41m[m
+client/src/routes/AppRoutes.tsx:15: trailing whitespace.
+[32m+[m[32mimport { AdminDashboard } from "../pages/admin/AdminDashboard";[m[41m[m
+client/src/routes/AppRoutes.tsx:16: trailing whitespace.
+[32m+[m[32mimport { UsersManagement } from "../pages/admin/UsersManagement";[m[41m[m
+client/src/routes/AppRoutes.tsx:17: trailing whitespace.
+[32m+[m[32mimport { ListingsModeration } from "../pages/admin/ListingsModeration";[m[41m[m
+client/src/routes/AppRoutes.tsx:18: trailing whitespace.
+[32m+[m[32mimport { ReportsManagement } from "../pages/admin/ReportsManagement";[m[41m[m
+client/src/routes/AppRoutes.tsx:19: trailing whitespace.
+[32m+[m[32mimport { CategoriesManagement } from "../pages/admin/CategoriesManagement";[m[41m[m
+client/src/routes/AppRoutes.tsx:20: trailing whitespace.
+[32m+[m[32mimport { AdminActivity } from "../pages/admin/AdminActivity";[m[41m[m
+client/src/routes/AppRoutes.tsx:29: trailing whitespace.
+[32m+[m[32m        <Route path="/admin/login" element={<AdminLogin />} />[m[41m[m
+client/src/routes/AppRoutes.tsx:38: trailing whitespace.
+[32m+[m[41m[m
+client/src/routes/AppRoutes.tsx:39: trailing whitespace.
+[32m+[m[32m        <Route element={<AdminRoute />}>[m[41m[m
+client/src/routes/AppRoutes.tsx:40: trailing whitespace.
+[32m+[m[32m          <Route path="/admin" element={<AdminLayout />}>[m[41m[m
+client/src/routes/AppRoutes.tsx:41: trailing whitespace.
+[32m+[m[32m            <Route index element={<AdminDashboard />} />[m[41m[m
+client/src/routes/AppRoutes.tsx:42: trailing whitespace.
+[32m+[m[32m            <Route path="users" element={<UsersManagement />} />[m[41m[m
+client/src/routes/AppRoutes.tsx:43: trailing whitespace.
+[32m+[m[32m            <Route path="listings" element={<ListingsModeration />} />[m[41m[m
+client/src/routes/AppRoutes.tsx:44: trailing whitespace.
+[32m+[m[32m            <Route path="reports" element={<ReportsManagement />} />[m[41m[m
+client/src/routes/AppRoutes.tsx:45: trailing whitespace.
+[32m+[m[32m            <Route path="categories" element={<CategoriesManagement />} />[m[41m[m
+client/src/routes/AppRoutes.tsx:46: trailing whitespace.
+[32m+[m[32m            <Route path="activity" element={<AdminActivity />} />[m[41m[m
+client/src/routes/AppRoutes.tsx:47: trailing whitespace.
+[32m+[m[32m          </Route>[m[41m[m
+client/src/routes/AppRoutes.tsx:48: trailing whitespace.
+[32m+[m[32m        </Route>[m[41m[m
