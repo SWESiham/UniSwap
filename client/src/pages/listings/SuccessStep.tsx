@@ -1,7 +1,5 @@
-import React from 'react'
 import "./SuccessStep.css";
 import { useNavigate } from 'react-router-dom';
-import ProductDetails from './ProductDetails';
 type props = {
     addItem:()=>void,
   listingId: string,

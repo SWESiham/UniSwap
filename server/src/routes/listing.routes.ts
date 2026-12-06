@@ -6,7 +6,7 @@ import { cListing,rOneListing ,sListing,uListing,dListing, rUserListing} from ".
 
 const route = Router();
 route.get("/user/:id", authenticate, authorizeRole('seller'), rUserListing);
-route.get('/:id', authenticate, authorizeRole('seller'), rOneListing);
+route.get('/:id', rOneListing);
 route.post('/', authenticate, authorizeRole('seller'), cListing);
 route.patch('/:id/sold', authenticate, authorizeRole('seller'), sListing);
 route.patch('/:id', authenticate, authorizeRole('seller'), uListing);

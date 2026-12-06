@@ -6,9 +6,12 @@ import categoryRoute from './routes/category.routes'
 import { errorHandler } from "./middlewares/error.middleware.js";
 import { routerMarketplaces } from "./routes/marketplace.routes.js";
 import userRoutes from "./routes/user.routes";
-// import {routerFavorite} from "./routes/favorite.routes.js";
+import {routerFavorite} from "./routes/favorite.routes.js";
 import listingRoutes from "./routes/listing.routes";
 import authRoutes from './routes/auth.routes';
+import adminRoutes from "./routes/admin.routes";
+import reportRoutes from "./routes/report.routes";
+import { notFoundHandler } from "./middlewares/notFound.middleware";
 const app = express();
 app.use(cors());
 app.use(express.json());
@@ -21,8 +24,13 @@ app.use('/api/categories', categoryRoute);
 app.get("/health", (_req, res) => res.json({ status: "ok" }));
 app.use("/listings", routerMarketplaces);
 app.use('/api/listings', listingRoutes);
-// app.use("/favorites", routerFavorite);
+app.use("/favorites", routerFavorite);
+app.use("/api/admin", adminRoutes);
+app.use("/admin", adminRoutes);
+app.use("/api/reports", reportRoutes);
+app.use("/reports", reportRoutes);
 
+app.use(notFoundHandler);
 app.use(errorHandler);
 
 export default app;
