@@ -1,6 +1,2 @@
-
-export const Register = () => {
-  return (
-    <div>Register</div>
-  )
-}
+import { AuthPage } from './AuthPage';
+export const Register = () => <AuthPage key="register" register />;

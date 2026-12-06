@@ -3,6 +3,8 @@ import { Route, Routes } from "react-router-dom";
 import { AddItem } from "../pages/listings/AddItem";
 import { Login } from "../pages/auth/Login";
 import { Register } from "../pages/auth/Register";
+import { ForgotPassword } from "../pages/auth/ForgotPassword";
+import { ResetPassword } from "../pages/auth/ResetPassword";
 import { AdminLogin } from "../pages/auth/AdminLogin";
 
 import { MainLayout } from "../layouts/MainLayout";
@@ -19,13 +21,14 @@ import { ReportsManagement } from "../pages/admin/ReportsManagement";
 import { CategoriesManagement } from "../pages/admin/CategoriesManagement";
 import { AdminActivity } from "../pages/admin/AdminActivity";
 
-
 export const AppRoutes = () => {
   return (
     <>
       <Routes>
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
+        <Route path="/forgot-password" element={<ForgotPassword />} />
+        <Route path="/reset-password" element={<ResetPassword />} />
         <Route path="/admin/login" element={<AdminLogin />} />
 
         <Route element={<MainLayout />}>

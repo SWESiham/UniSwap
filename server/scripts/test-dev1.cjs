@@ -9,6 +9,7 @@ const originalTransport=mail.createTransport;
 let resetToken;
 mail.createTransport=()=>({sendMail:async message=>{
  resetToken=new URL(message.text.split(' ').at(-1)).searchParams.get('token');
+ return {accepted:[message.to],rejected:[]};
 }});
 process.env.SMTP_USER='test@example.com'; process.env.SMTP_PASS='test-only-not-a-real-password'; process.env.SMTP_HOST='local-test-only'; process.env.MAIL_FROM='test@example.com'; process.env.CLIENT_URL='http://localhost:5173';
 const User=require('../src/models/User.ts').default;
@@ -26,6 +27,8 @@ let server;
   const data=await response.json();assert.equal(response.status,status,JSON.stringify(data));return data;
  }
  const first='Temporary-password-123';const second='New-temporary-password-456';const third='Reset-password-789';
+ await request('/auth/forgot-password','POST',{email},null,404);
+ assert.equal(resetToken,undefined,'Unknown email must not send a reset message');
  const created=await request('/auth/register','POST',{name:'Test Student',email,password:first},null,201);
  assert.equal(created.user.password,undefined);
  await request('/auth/register','POST',{name:'Test Student',email,password:first},null,409);
