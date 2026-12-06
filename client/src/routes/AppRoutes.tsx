@@ -30,7 +30,7 @@ export const AppRoutes = () => {
         <Route path="/forgot-password" element={<ForgotPassword />} />
         <Route path="/reset-password" element={<ResetPassword />} />
         <Route path="/admin/login" element={<AdminLogin />} />
-
+        
         <Route element={<MainLayout />}>
           <Route path="/" element={<Home />} />
           <Route path="/browse" element={<Browse />} />

@@ -32,10 +32,10 @@ export function AuthPage({ register = false }: { register?: boolean }) {
     try {
       // بعد إنشاء الحساب، المستخدم يقدر يدخل بإيميله وباسورده.
       if (register) {
-        await api.post('/auth/register', { name: String(form.get('name')).trim(), email, password });
+        await api.post('/api/auth/register', { name: String(form.get('name')).trim(), email, password });
         setCreated(true);
       } else {
-        const response = await api.post('/auth/login', { email, password });
+        const response = await api.post('/api/auth/login', { email, password });
         localStorage.setItem('token', response.data.token);
         setUser(response.data.user);
         navigate('/', { replace: true });
