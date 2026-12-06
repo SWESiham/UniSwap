@@ -1,6 +1,7 @@
-import React, { useEffect, useState } from "react";
+import { useContext, useEffect, useState, type FormEvent } from "react";
 import "./ProductDetails.css";
-import { useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
+import { Flag, X } from "lucide-react";
 import {
   dListing,
   rListing,
@@ -9,6 +10,9 @@ import {
   rCategoryListings,
 } from "../../services/listings.api";
 import ProductCard from "../../components/marketplace/ProductCard";
+import { AuthContext } from "../../context/AuthContext";
+import { createReportApi, type ReportTargetType } from "../../services/reports.api";
+import type { ReportReason } from "../../services/admin.api";
 
 const ProductDetails = () => {
   const [actImg, setActImg] = useState(0);
@@ -18,7 +22,16 @@ const ProductDetails = () => {
   const [similarItems, setSimilarItems] = useState<any[]>([]);
   const { id } = useParams<{ id: string }>();
   const nav = useNavigate();
+  const { user } = useContext(AuthContext);
   const [isMarkingSold, setIsMarkingSold] = useState(false);
+
+  const [reportOpen, setReportOpen] = useState(false);
+  const [reportTargetType, setReportTargetType] = useState<ReportTargetType>("listing");
+  const [reportReason, setReportReason] = useState<ReportReason>("spam_scam");
+  const [reportDetails, setReportDetails] = useState("");
+  const [reportSubmitting, setReportSubmitting] = useState(false);
+  const [reportError, setReportError] = useState("");
+  const [reportSuccess, setReportSuccess] = useState("");
 
   const handleDelete = async () => {
     if (!id || !window.confirm("Are you sure you want to delete this listing?"))
@@ -105,6 +118,46 @@ const ProductDetails = () => {
 
   const imgs = list?.images?.map((img: string) => `${imgURL}${img}`) || [];
   const isSold = list.status === "sold" || list.isSold;
+  const viewerId = user?._id || user?.id;
+  const isOwner = Boolean(viewerId && list.seller?._id && viewerId === list.seller._id);
+
+  const handleOpenReport = () => {
+    setReportTargetType("listing");
+    setReportReason("spam_scam");
+    setReportDetails("");
+    setReportError("");
+    setReportSuccess("");
+    setReportOpen(true);
+  };
+
+  const handleSubmitReport = async (e: FormEvent) => {
+    e.preventDefault();
+    const targetId = reportTargetType === "listing" ? list._id : list.seller?._id;
+    if (!targetId) {
+      setReportError("Target could not be identified.");
+      return;
+    }
+    try {
+      setReportSubmitting(true);
+      setReportError("");
+      await createReportApi({
+        targetType: reportTargetType,
+        target: targetId,
+        reason: reportReason,
+        ...(reportDetails.trim() ? { details: reportDetails.trim() } : {}),
+      });
+      setReportSuccess("Your report has been submitted for admin review.");
+      setReportDetails("");
+    } catch (err: any) {
+      setReportError(
+        err?.response?.data?.error ||
+          err?.response?.data?.message ||
+          "Could not submit report"
+      );
+    } finally {
+      setReportSubmitting(false);
+    }
+  };
 
   return (
     <div className="product-page-wrapper">
@@ -141,6 +194,11 @@ const ProductDetails = () => {
           </div>
           <h1 className="product-title">{list.title}</h1>
           <h2 className="product-price">{list.price} EGP</h2>
+          {list.approvalStatus === "rejected" && list.rejectionReason && (
+            <div className="rejection-banner">
+              <strong>Moderation feedback:</strong> {list.rejectionReason}
+            </div>
+          )}
           <div className="details-grid">
             <div className="detail-card glass-card">
               <span className="detail-label">Category</span>
@@ -211,6 +269,11 @@ const ProductDetails = () => {
             <button className="btn btn-danger" onClick={handleDelete}>
               <span>🗑</span> Delete listing
             </button>
+            {!isOwner && (
+              <button type="button" className="btn btn-report" onClick={handleOpenReport}>
+                <Flag size={15} /> Report
+              </button>
+            )}
           </div>
           <div className="safety-banner">
             Never pay online. Meet on campus in a public spot and check the item
@@ -288,6 +351,108 @@ const ProductDetails = () => {
                 />
               </div>
             ))}
+          </div>
+        </div>
+      )}
+      {reportOpen && (
+        <div className="report-modal-overlay" role="dialog" aria-modal="true">
+          <div className="report-modal">
+            <div className="report-modal-header">
+              <h3>Submit Safety Report</h3>
+              <button
+                type="button"
+                className="report-close-btn"
+                onClick={() => setReportOpen(false)}
+                aria-label="Close report dialog"
+              >
+                <X size={16} />
+              </button>
+            </div>
+
+            {!user ? (
+              <div className="report-auth-notice">
+                <p>Please sign in to report a listing or seller.</p>
+                <div className="report-modal-actions">
+                  <button
+                    type="button"
+                    className="btn btn-outline"
+                    onClick={() => setReportOpen(false)}
+                  >
+                    Close
+                  </button>
+                  <Link to="/login" className="btn btn-report-submit">
+                    Go to Login
+                  </Link>
+                </div>
+              </div>
+            ) : (
+              <form onSubmit={handleSubmitReport} className="report-form">
+                {reportError && <div className="report-alert report-alert-error">{reportError}</div>}
+                {reportSuccess && (
+                  <div className="report-alert report-alert-success">{reportSuccess}</div>
+                )}
+
+                <div className="report-field">
+                  <label htmlFor="report-target-type">What are you reporting?</label>
+                  <select
+                    id="report-target-type"
+                    value={reportTargetType}
+                    onChange={(e) => setReportTargetType(e.target.value as ReportTargetType)}
+                  >
+                    <option value="listing">This listing ({list.title})</option>
+                    {list.seller?._id && (
+                      <option value="user">
+                        This seller ({list.seller?.name || "Student"})
+                      </option>
+                    )}
+                  </select>
+                </div>
+
+                <div className="report-field">
+                  <label htmlFor="report-reason-select">Reason</label>
+                  <select
+                    id="report-reason-select"
+                    value={reportReason}
+                    onChange={(e) => setReportReason(e.target.value as ReportReason)}
+                  >
+                    <option value="prohibited_item">Prohibited item</option>
+                    <option value="spam_scam">Spam or scam</option>
+                    <option value="inappropriate_content">Inappropriate content</option>
+                    <option value="fake_account">Fake account</option>
+                    <option value="other">Other</option>
+                  </select>
+                </div>
+
+                <div className="report-field">
+                  <label htmlFor="report-details-input">Additional details (optional)</label>
+                  <textarea
+                    id="report-details-input"
+                    rows={3}
+                    maxLength={1000}
+                    placeholder="Describe the issue for the moderation team..."
+                    value={reportDetails}
+                    onChange={(e) => setReportDetails(e.target.value)}
+                  />
+                </div>
+
+                <div className="report-modal-actions">
+                  <button
+                    type="button"
+                    className="btn btn-outline"
+                    onClick={() => setReportOpen(false)}
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    className="btn btn-report-submit"
+                    disabled={reportSubmitting}
+                  >
+                    {reportSubmitting ? "Submitting..." : "Submit Report"}
+                  </button>
+                </div>
+              </form>
+            )}
           </div>
         </div>
       )}

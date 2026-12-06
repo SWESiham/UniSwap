@@ -1,10 +1,11 @@
-import React, { useContext, useState, useEffect } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { useContext, useState, useEffect } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
-  Store, Search, Moon, Heart, Bell, MessageCircle,
-  Plus, User, Settings, LogOut, Menu, X
+  Store, Search, Heart, Bell, MessageCircle,
+  Plus, User, Settings, LogOut, Menu, X, ShieldCheck
 } from "lucide-react";
 import { AuthContext } from "../context/AuthContext";
+import { api } from "../services/api";
 import { getFavorites } from "../services/favorites.api";
 import "./Navbar.css";
 
@@ -16,11 +17,25 @@ const NAV_LINKS = [
 ];
 
 export const Navbar = () => {
-  const { user, loading } = useContext(AuthContext);
+  const { user, setUser, loading } = useContext(AuthContext);
+  const navigate = useNavigate();
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [favoriteCount, setFavoriteCount] = useState(0);
   const location = useLocation();
+
+  const handleLogout = async () => {
+    try {
+      await api.post("/api/auth/logout");
+    } catch {
+      // Clear local session even if token already expired
+    } finally {
+      localStorage.removeItem("token");
+      setUser(null);
+      setIsUserMenuOpen(false);
+      navigate("/");
+    }
+  };
 
   useEffect(() => {
     setIsSidebarOpen(false);
@@ -149,12 +164,15 @@ export const Navbar = () => {
                     <strong>{user.name}</strong>
                   </div>
                   <div className="dropdown-section">
+                    {user.role === "admin" && (
+                      <Link to="/admin"><ShieldCheck size={16} /> Admin Dashboard</Link>
+                    )}
                     <Link to="/profile"><User size={16} /> Profile</Link>
                     <Link to="/settings"><Settings size={16} /> Settings</Link>
                     <Link to="/notifications"><Bell size={16} /> Notifications</Link>
                   </div>
                   <div className="dropdown-section no-border">
-                    <button className="logout-btn"><LogOut size={16} /> Log out</button>
+                    <button type="button" className="logout-btn" onClick={handleLogout}><LogOut size={16} /> Log out</button>
                   </div>
                 </div>
               )}
