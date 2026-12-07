@@ -28,6 +28,11 @@ interface ProductCardProps {
 function ProductCard({ product }: ProductCardProps) {
     const [isFavorite, setIsFavorite] = useState(false);
     const [favoriteLoading, setFavoriteLoading] = useState(false);
+    const [imageError, setImageError] = useState(false);
+
+    useEffect(() => {
+        setImageError(false);
+    }, [product.image]);
 
     useEffect(() => {
         if (!product.listingId) return;
@@ -85,8 +90,12 @@ function ProductCard({ product }: ProductCardProps) {
                 to={product.listingId ? `/product/${product.listingId}` : "/browse"}
                 className="home-product-image"
             >
-                {product.image ? (
-                    <img src={product.image} alt={product.name} />
+                {product.image && !imageError ? (
+                    <img
+                        src={product.image}
+                        alt={product.name}
+                        onError={() => setImageError(true)}
+                    />
                 ) : (
                     <div className="home-image-placeholder">
                         <Package size={38} />

@@ -1,3 +1,4 @@
+
 .success-step-container {
   display: flex;
   flex-direction: column;
@@ -21,7 +22,7 @@
 .icon-wrapper {
   position: relative;
   z-index: 2;
-  background-color: #17362d; 
+  background-color: #e9efe7;
   width: 70px;
   height: 70px;
   border-radius: 20px;
@@ -33,7 +34,7 @@
 .pulse-ring {
   position: absolute;
   border-radius: 50%;
-  border: 1px solid rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(65, 99, 75, 0.2);
   animation: pulse-animation 3s infinite cubic-bezier(0.215, 0.61, 0.355, 1);
 }
 
@@ -67,12 +68,12 @@
   font-size: 28px;
   font-weight: 700;
   margin-bottom: 12px;
-  color: #ffffff;
+  color: #304c37;
 }
 
 .success-step-container p {
   font-size: 15px;
-  color: #9ca3af;
+  color: #647267;
   margin-bottom: 32px;
 }
 
@@ -83,8 +84,8 @@
 }
 
 .success-actions .btn-view {
-  background-color: #8b8df1; 
-  color: #0f141e;
+  background-color: #41634b;
+  color: #ffffff;
   border: none;
   padding: 12px 24px;
   border-radius: 30px;
@@ -99,9 +100,9 @@
 }
 
 .success-actions .btn-add {
-  background-color: transparent;
-  color: #ffffff;
-  border: 1px solid #374151; 
+  background-color: #fffefa;
+  color: #41634b;
+  border: 1px solid #e4e5dc;
   padding: 12px 24px;
   border-radius: 30px;
   font-weight: 600;
@@ -111,5 +112,5 @@
 }
 
 .success-actions .btn-add:hover {
-  background-color: #1f2937;
+  background-color: #e9efe7;
 }
