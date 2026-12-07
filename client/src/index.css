@@ -1,3 +1,6 @@
-body{
-    background: #0E1320;
+html,
+body {
+  background-color: #f7f6f2 !important;
+  padding: 0 !important;
+  margin: 0 !important;
 }

@@ -8,9 +8,6 @@ const Hero = () => {
     <section className="hero">
       <div className="hero-content">
 
-        <span className="hero-tag">
-          🎓 Your Campus Marketplace
-        </span>
 
         <h1>
           Buy, Sell & Swap

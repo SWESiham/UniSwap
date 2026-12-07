@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" dir="ltr" data-theme="dark">
+<html lang="en" dir="ltr">
 
 <head>
   <meta charset="UTF-8" />
@@ -13,7 +13,7 @@
         var resolvedTheme = theme === "light" || theme === "dark" ? theme : "dark";
         document.documentElement.setAttribute("data-theme", resolvedTheme);
         document.documentElement.classList.add(resolvedTheme);
-        document.documentElement.style.colorScheme = resolvedTheme;
+       
 
         var lang = localStorage.getItem("uniswap-lang");
         var resolvedLang = lang === "ar" ? "ar" : "en";
