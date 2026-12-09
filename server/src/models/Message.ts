@@ -1,28 +1,41 @@
-import mongoose, { Schema } from "mongoose";
+import mongoose, { Schema, type Types } from "mongoose";
+
+export type MessageType = "text" | "listing" | "image" | "system";
 
 export interface IMessage {
-  conversation: mongoose.Types.ObjectId;
-  sender: mongoose.Types.ObjectId;
+  conversation: Types.ObjectId;
+  sender: Types.ObjectId;
+  type: MessageType;
   text?: string;
+  listing?: Types.ObjectId;
   image?: string;
-  readAt?: Date;
+  readBy: Types.ObjectId[];
+  createdAt: Date;
+  updatedAt: Date;
 }
 
-const MessageSchema: Schema = new Schema(
+const MessageSchema = new Schema<IMessage>(
   {
     conversation: {
       type: Schema.Types.ObjectId,
       ref: "Conversation",
       required: true,
+      index: true,
     },
     sender: { type: Schema.Types.ObjectId, ref: "User", required: true },
-    text: { type: String, trim: true },
+    type: {
+      type: String,
+      enum: ["text", "listing", "image", "system"],
+      default: "text",
+    },
+    text: { type: String, trim: true, maxlength: 2000 },
+    listing: { type: Schema.Types.ObjectId, ref: "Listing" },
     image: { type: String },
-    readAt: { type: Date },
+    readBy: [{ type: Schema.Types.ObjectId, ref: "User" }],
   },
-  { timestamps: true },
+  { timestamps: true, collection: "messages" },
 );
 
-MessageSchema.index({ conversation: 1, createdAt: 1 });
+MessageSchema.index({ conversation: 1, createdAt: -1 });
 
 export default mongoose.model<IMessage>("Message", MessageSchema);
