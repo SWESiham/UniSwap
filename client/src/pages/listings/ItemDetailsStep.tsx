@@ -1,35 +1,37 @@
-import React, { useEffect, useState } from "react";
-import api from "../../services/api";
+import { useEffect, useState } from "react";
+import { api } from "../../services/api";
 import "./ItemDetailsStep.css";
-
-//TODO Generate in arabic and english
-//TODO check the ai analyze; it just read one image -- Be attention of it #
+import { useParams } from "react-router-dom";
 
 type Props = {
   initData: any;
+  lang: "ar" | "en";
   onNext: (formData: any) => void;
   onBack: () => void;
-  onRegenrateLang: () => void;
+  onRegenrateLang: (lang: "ar" | "en") => void;
 };
 export const ItemDetailsStep = ({
+  lang,
   initData,
   onNext,
   onBack,
   onRegenrateLang,
 }: Props) => {
   const [title, setTitle] = useState(initData?.title || "");
-  const [category, setCategory] = useState(initData?.category || "");
+  const [category, setCategory] = useState(initData?.categoryId || "");
   const [brand, setBrand] = useState(initData?.brand || "");
   const [condition, setCondition] = useState(initData?.condition || "Like New");
   const [description, setDescription] = useState(initData?.description || "");
+  const [price, setPrice] = useState(initData?.price || "");
   const [categories, setCategories] = useState<any[]>([]);
-  const [catsLoading, setCatsLoading] = useState(false);
-
+  const [, setCatsLoading] = useState(false);
+  const { id } = useParams();
+  const isEditMode = Boolean(id);
   useEffect(() => {
     const fetchCats = async () => {
       try {
         setCatsLoading(true);
-        const cats = await api.get("/categories");
+        const cats = await api.get("api/categories");
         setCategories(cats.data);
         console.log(cats.data);
       } catch (err) {
@@ -37,38 +39,51 @@ export const ItemDetailsStep = ({
       } finally {
         setCatsLoading(false);
       }
-
-      
     };
     fetchCats();
   }, []);
 
-   const handleNext = () => {
-        onNext({
-            title,
-            category,
-            brand,
-            condition,
-            description,
-        });
-    };
+  const handleNext = () => {
+    onNext({
+      title,
+      category,
+      brand,
+      condition,
+      description,
+      price: Number(price),
+    });
+  };
+
+  useEffect(() => {
+    if (!initData) return;
+    setTitle(initData.title || "");
+    setCategory(
+      initData.categoryId || initData.category?._id || initData.category || "",
+    );
+    setBrand(initData.brand || "");
+    setCondition(formatCondition(initData.condition));
+    setDescription(initData.description || "");
+    setPrice(initData.price ?? "");
+  }, [initData]);
   return (
     <>
       <div className="details-card">
-        <div className="ai-banner">
-          <div className="ai-message">
-            <span className="check-icon">✓</span>
-            <span>We filled in what we found. Edit anything you like.</span>
+        {!isEditMode && (
+          <div className="ai-banner">
+            <div className="ai-message">
+              <span className="check-icon">✓</span>
+              <span>We filled in what we found. Edit anything you like.</span>
+            </div>
+            <button
+              type="button"
+              className="regenrate-btn"
+              onClick={() => onRegenrateLang(lang === "en" ? "ar" : "en")}
+            >
+              <i className="fa-solid fa-rotate"></i>
+              Regenerate in {lang === "en" ? "Arabic" : "English"}
+            </button>
           </div>
-          <button
-            type="button"
-            className="regenrate-btn"
-            onClick={onRegenrateLang}
-          >
-            <span className="regenerate-icon">⟳</span>
-            Regenerate in Arabic
-          </button>
-        </div>
+        )}
         <div className="form-group">
           <label>
             Title
@@ -77,11 +92,12 @@ export const ItemDetailsStep = ({
           <input
             type="text"
             value={title}
+            dir="auto"
             onChange={(e) => setTitle(e.target.value)}
           />
         </div>
 
-        <div className="from-row">
+        <div className="form-row">
           <div className="form-group">
             <label>
               Category
@@ -110,9 +126,15 @@ export const ItemDetailsStep = ({
               Brand
               <span className="ai-badge">✨AI-generated</span>
             </label>
-            <input type="text" value={brand} onChange={(e) => e.target.value} />
+            <input
+              type="text"
+              value={brand}
+              onChange={(e) => setBrand(e.target.value)}
+            />
           </div>
+        </div>
 
+        <div className="form-row">
           <div className="form-group condition-group">
             <label>
               Condition
@@ -156,24 +178,50 @@ export const ItemDetailsStep = ({
             </div>
           </div>
 
-          <div className="form-group description-group">
+          <div className="form-group">
             <label>
-              Descrption
+              Price (EGP)
               <span className="ai-badge">✨AI-generated</span>
             </label>
-            <textarea
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-            ></textarea>
-                  </div>
-                  
-                  <div className="form-footer">
-                      <button type="button" className="back-btn" onClick={onBack}>Back</button>
-                      <button type="button" className="next-btn" onClick={handleNext}>Next</button>
-                    
-                  </div>
+            <input
+              type="number"
+              min={0}
+              value={price}
+              onChange={(e) => setPrice(e.target.value)}
+            />
+          </div>
+        </div>
+
+        <div className="form-group description-group">
+          <label>
+            Description
+            <span className="ai-badge">✨AI-generated</span>
+          </label>
+          <textarea
+            value={description}
+            dir="auto"
+            onChange={(e) => setDescription(e.target.value)}
+          ></textarea>
+        </div>
+
+        <div className="form-footer">
+          <button type="button" className="back-btn" onClick={onBack}>
+            Back
+          </button>
+          <button type="button" className="next-btn" onClick={handleNext}>
+            Next
+          </button>
         </div>
       </div>
     </>
   );
+};
+const formatCondition = (val?: string) => {
+  if (!val) return "Like New";
+  const map: Record<string, string> = {
+    new: "New",
+    like_new: "Like New",
+    used: "Used",
+  };
+  return map[val.toLowerCase()] || val;
 };

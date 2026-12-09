@@ -1,4 +1,3 @@
-import React from "react";
 import "./AIAnalysisPanel.css";
 
 type Props = { files: File[] };
