@@ -1,23 +1,29 @@
 import mongoose, { Schema, type Types } from "mongoose";
 
-export type ConversationSource = "listing" | "request";
-
-export interface ILastMessage {
-  text: string;
-  sender: Types.ObjectId;
-  createdAt: Date;
+export interface IUnreadCount {
+  user: Types.ObjectId;
+  count: number;
 }
 
 export interface IConversation {
-  participants: [Types.ObjectId, Types.ObjectId];
-  source: ConversationSource;
-  request?: Types.ObjectId;
-  listing?: Types.ObjectId;
-  lastMessage?: ILastMessage;
-  unread: Map<string, number>;
+  participants: Types.ObjectId[];
+  request: Types.ObjectId;
+  listing: Types.ObjectId;
+  offer: Types.ObjectId;
+  lastMessageText?: string;
+  lastMessageAt?: Date;
+  unreadCounts: IUnreadCount[];
   createdAt: Date;
   updatedAt: Date;
 }
+
+const UnreadCountSchema = new Schema<IUnreadCount>(
+  {
+    user: { type: Schema.Types.ObjectId, ref: "User", required: true },
+    count: { type: Number, default: 0, min: 0 },
+  },
+  { _id: false },
+);
 
 const ConversationSchema = new Schema<IConversation>(
   {
@@ -29,31 +35,22 @@ const ConversationSchema = new Schema<IConversation>(
       },
       index: true,
     },
-    source: {
-      type: String,
-      enum: ["listing", "request"],
+    request: { type: Schema.Types.ObjectId, ref: "Request", required: true },
+    listing: { type: Schema.Types.ObjectId, ref: "Listing", required: true },
+    offer: {
+      type: Schema.Types.ObjectId,
+      ref: "Offer",
       required: true,
+      unique: true,
     },
-    request: { type: Schema.Types.ObjectId, ref: "Request" },
-    listing: { type: Schema.Types.ObjectId, ref: "Listing" },
-    lastMessage: {
-      text: { type: String },
-      sender: { type: Schema.Types.ObjectId, ref: "User" },
-      createdAt: { type: Date },
-    },
-    unread: {
-      type: Map,
-      of: Number,
-      default: () => new Map(),
-    },
+    lastMessageText: { type: String, trim: true, maxlength: 2000 },
+    lastMessageAt: { type: Date },
+    unreadCounts: { type: [UnreadCountSchema], default: [] },
   },
   { timestamps: true, collection: "conversations" },
 );
 
-ConversationSchema.index(
-  { participants: 1, source: 1, listing: 1, request: 1 },
-  { unique: true },
-);
+ConversationSchema.index({ participants: 1, lastMessageAt: -1 });
 
 export default mongoose.model<IConversation>(
   "Conversation",
