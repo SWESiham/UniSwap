@@ -133,7 +133,7 @@ export default function ChatThread() {
       </div>
 
       {listing && (
-        <motionProduct listing={listing} t={t} />
+        <ChatProductCard listing={listing} t={t} />
       )}
 
       <div className="chat-safety-banner">{t("dev4.safetyBanner")}</div>
@@ -142,9 +142,9 @@ export default function ChatThread() {
         {messages.map((message) => {
           const mine = user && senderId(message.sender) === getCurrentUserId(user);
           return (
-            <motionBubble key={message._id} className={`chat-message ${mine ? "mine" : "theirs"}`}>
+            <ChatBubble key={message._id} className={`chat-message ${mine ? "mine" : "theirs"}`}>
               {message.body}
-            </motionBubble>
+            </ChatBubble>
           );
         })}
         <div ref={bottomRef} />
@@ -180,7 +180,7 @@ export default function ChatThread() {
   );
 }
 
-function motionProduct({
+function ChatProductCard({
   listing,
   t,
 }: {
@@ -201,7 +201,7 @@ function motionProduct({
   );
 }
 
-function motionBubble({
+function ChatBubble({
   className,
   children,
 }: {
