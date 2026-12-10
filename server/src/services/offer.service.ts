@@ -28,7 +28,7 @@ export async function listOffersForRequestService(
 
   return Offer.find(filter)
     .populate("offerer", "name university faculty")
-    .populate("listing", "title price images condition category")
+    .populate("listing", "title description price images condition category")
     .populate("conversation")
     .sort({ createdAt: -1 });
 }
@@ -56,41 +56,63 @@ export async function createOfferService(
     throw { status: 400, message: "You cannot offer on your own request" };
   }
 
-  if (!mongoose.isValidObjectId(data.listingId)) {
-    throw { status: 400, message: "Invalid listing ID" };
+  let resolvedListingId: string;
+
+  if (data.mode === "inline") {
+    if (!data.images.length) {
+      throw { status: 400, message: "At least one product image is required" };
+    }
+    if (!mongoose.isValidObjectId(offererId)) {
+      throw { status: 400, message: "Invalid user ID" };
+    }
+
+    const createdListing = await Listing.create({
+      seller: new mongoose.Types.ObjectId(offererId),
+      title: data.title,
+      description: data.description,
+      price: data.price,
+      category: request.category,
+      condition: data.condition,
+      images: data.images,
+      type: "sell",
+      pContact: "chat",
+      approvalStatus: "approved",
+      isApproved: true,
+      status: "active",
+      isSold: false,
+    });
+    resolvedListingId = createdListing._id.toString();
+  } else {
+    if (!mongoose.isValidObjectId(data.listingId)) {
+      throw { status: 400, message: "Invalid listing ID" };
+    }
+
+    const listing = await Listing.findOne({
+      _id: data.listingId,
+      seller: offererId,
+      approvalStatus: "approved",
+      status: "active",
+      isSold: false,
+    });
+
+    if (!listing) {
+      throw {
+        status: 404,
+        message: "Listing not found or not eligible",
+      };
+    }
+
+    if (listing.category.toString() !== request.category.toString()) {
+      throw {
+        status: 400,
+        message: "Listing category does not match the request",
+      };
+    }
+    resolvedListingId = data.listingId;
   }
 
-  const listing = await Listing.findOne({
-    _id: data.listingId,
-    seller: offererId,
-    approvalStatus: "approved",
-    status: "active",
-    isSold: false,
-  });
-
-  if (!listing) {
-    throw {
-      status: 404,
-      message: "Listing not found or not eligible",
-    };
-  }
-
-  if (listing.category.toString() !== request.category.toString()) {
-    throw {
-      status: 400,
-      message: "Listing category does not match the request",
-    };
-  }
-
-  if (
-    request.budget != null &&
-    listing.price > request.budget
-  ) {
-    throw {
-      status: 400,
-      message: "Listing price exceeds the request budget",
-    };
-  }
+  const offerMessage =
+    data.message !== undefined && data.message !== "" ? data.message : undefined;
 
   let offer;
   try {
@@ -98,13 +120,13 @@ export async function createOfferService(
       request: requestId,
       offerer: offererId,
       requester: requesterId,
-      listing: data.listingId,
+      listing: resolvedListingId,
       status: "pending",
-      ...(data.message !== undefined ? { message: data.message } : {}),
+      ...(offerMessage !== undefined ? { message: offerMessage } : {}),
     });
   } catch (err: any) {
     if (err?.code === 11000) {
-      throw { status: 409, message: "You already offered this listing" };
+      throw { status: 409, message: "You already submitted an offer for this item" };
     }
     throw err;
   }
@@ -113,7 +135,7 @@ export async function createOfferService(
 
   const conversation = await createConversationForOffer({
     requestId,
-    listingId: data.listingId,
+    listingId: resolvedListingId,
     offerId: offer._id.toString(),
     requesterId,
     offererId,
@@ -133,7 +155,7 @@ export async function createOfferService(
 
   return Offer.findById(offer._id)
     .populate("offerer", "name university faculty")
-    .populate("listing", "title price images condition category")
+    .populate("listing", "title description price images condition category")
     .populate("conversation");
 }
 
