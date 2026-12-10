@@ -11,6 +11,19 @@ Use two student accounts (User A = requester, User B = offerer) with approved li
 | 5 | A PATCH another user's request | 403/404 |
 | 6 | Logged-out `/requests/new` | Redirect to `/login` |
 
+**Dummy data (full cycle)**
+
+```bash
+cd server && npm run seed:dev4
+```
+
+| Role | Email | Password |
+|------|-------|----------|
+| Requester | `dev4-requester@test.local` | `Dev4Test123!` |
+| Seller | `dev4-seller@test.local` | `Dev4Test123!` |
+
+Adds 3 categories, 3 approved listings, 1 open sample request (idempotent).
+
 **Run locally**
 
 - `cd server && npm run dev` (port 5000)
