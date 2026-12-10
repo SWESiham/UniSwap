@@ -82,10 +82,10 @@ export default function RequestForm() {
         return;
       }
 
-      const result = await createRequest(payload);
+      await createRequest(payload);
       setToast(t("dev4.requestLiveToast"));
       setTimeout(() => {
-        navigate(`/requests/${result.request._id}`);
+        navigate("/requests/mine");
       }, 600);
     } catch (err) {
       setError(

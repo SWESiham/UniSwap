@@ -6,6 +6,7 @@ import User from "../models/User";
 import Listing from "../models/Listing";
 import { favoriteModel } from "../models/Favorite";
 import "../models/Category";
+import Request from "../models/Request";
 
 const pagination = z.object({
     page: z.coerce.number().int().min(1).default(1),
