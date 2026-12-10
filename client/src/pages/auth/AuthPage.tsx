@@ -37,13 +37,23 @@ export function AuthPage({ register = false }: { register?: boolean }) {
       } else {
         const response = await api.post('/api/auth/login', { email, password });
         localStorage.setItem('token', response.data.token);
-        setUser(response.data.user);
+        setUser({
+          ...response.data.user,
+          _id: response.data.user.id,
+        });
         navigate('/', { replace: true });
       }
     } catch (failure) {
-      setError(axios.isAxiosError(failure)
-        ? failure.response?.data?.error || "We couldn't connect. Please try again in a moment."
-        : 'Something went wrong. Please try again.');
+      if (axios.isAxiosError(failure)) {
+        setError(
+          failure.response?.data?.error
+            || "We couldn't connect. Please try again in a moment.",
+        );
+      } else if (failure instanceof Error && failure.message.includes('Invalid URL')) {
+        setError('API URL is misconfigured. Set VITE_API_BASE_URL=http://localhost:5000 in client/.env and restart the dev server.');
+      } else {
+        setError('Something went wrong. Please try again.');
+      }
     } finally { setBusy(false); }
   }
   return <main className="auth-page">

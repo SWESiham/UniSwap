@@ -24,6 +24,15 @@ const BACKEND_ERROR_AR: Record<string, string> = {
   "Another category with this name already exists": "يوجد تصنيف آخر بهذا الاسم بالفعل",
   "Category not found": "التصنيف غير موجود",
   "Rejection reason is required": "سبب الرفض مطلوب",
+  "Listing price exceeds the request budget":
+    "سعر الإعلان أعلى من ميزانية الطلب — اختر إعلاناً أرخص أو اطلب من صاحب الطلب تعديل الميزانية.",
+  "You already offered this listing": "قدّمت هذا العرض مسبقاً من نفس الإعلان.",
+  "Listing not found or not eligible":
+    "الإعلان غير موجود أو غير مؤهل (تأكد أنه معتمد ونشط ويخصك).",
+  "Listing category does not match the request": "تصنيف الإعلان لا يطابق تصنيف الطلب.",
+  "Request is not open for offers": "الطلب مغلق ولا يقبل عروضاً جديدة.",
+  "You cannot offer on your own request": "لا يمكنك تقديم عرض على طلبك أنت.",
+  "Invalid ID": "معرّف غير صالح — حدّث الصفحة وحاول مرة أخرى.",
 };
 
 export function extractApiError(
