@@ -12,6 +12,7 @@ import { AdminLayout } from "../layouts/AdminLayout";
 import { AdminRoute } from "./AdminRoute";
 
 import Home from "../pages/marketplace/Home";
+import About from "../pages/marketplace/About";
 import Browse from "../pages/marketplace/Browse";
 import ProductDetails from "../pages/listings/ProductDetails";
 import { AdminDashboard } from "../pages/admin/AdminDashboard";
@@ -40,6 +41,7 @@ export const AppRoutes = () => {
         <Route element={<MainLayout />}>
           <Route path="/" element={<Home />} />
           <Route path="/browse" element={<Browse />} />
+          <Route path="/about" element={<About />} />
           <Route path="/add-item" element={<AddItem />} />
           <Route path="/edit-item/:id" element={<AddItem />} />
           <Route path="/product/:id" element={<ProductDetails />} />
