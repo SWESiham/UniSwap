@@ -1,27 +1,39 @@
 import { useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { HandMetal, MessageCircle } from "lucide-react";
+import { MessageCircle, PackageCheck } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { AuthContext } from "../../context/AuthContext";
-import {
-  getMatchingListings,
-  getRequestById,
-} from "../../services/requests.api";
+import { getRequestById } from "../../services/requests.api";
 import {
   acceptOffer,
   createOffer,
   declineOffer,
   getOffersForRequest,
 } from "../../services/offers.api";
-import { rUserListing } from "../../services/listings.api";
 import { extractApiError } from "../../utils";
 import type { Listing, Offer, StudentRequest } from "../../types";
 import { getCurrentUserId } from "../../hooks/useChatSocket";
 import "./requests-shared.css";
 
-function getId(value: string | { _id: string }) {
-  return typeof value === "object" ? value._id : value;
+function normalizeId(value: unknown): string {
+  if (value == null) return "";
+  if (typeof value === "string") return value;
+  if (typeof value === "object") {
+    const record = value as { _id?: unknown; id?: unknown };
+    if (record._id != null) return String(record._id);
+    if (record.id != null) return String(record.id);
+  }
+  return "";
 }
+
+const OFFER_CONDITIONS = [
+  "new",
+  "like_new",
+  "used",
+  "very_good",
+  "good",
+  "acceptable",
+] as const;
 
 function listingImage(listing: Listing) {
   const path = listing.images?.[0];
@@ -31,22 +43,38 @@ function listingImage(listing: Listing) {
   return `${base}${path.startsWith("/") ? path : `/${path}`}`;
 }
 
+function offererName(offerer: Offer["offerer"]) {
+  if (typeof offerer === "object" && offerer?.name) return offerer.name;
+  return "";
+}
+
+function listingCategoryName(listing: Listing | null) {
+  if (!listing) return "";
+  const cat = listing.category;
+  if (typeof cat === "object" && cat?.name) return cat.name;
+  return "";
+}
+
 export default function RequestDetails() {
   const { id } = useParams();
-  const { user } = useContext(AuthContext);
+  const { user, loading: authLoading } = useContext(AuthContext);
   const navigate = useNavigate();
   const { t, i18n } = useTranslation();
 
   const [request, setRequest] = useState<StudentRequest | null>(null);
   const [offers, setOffers] = useState<Offer[]>([]);
-  const [matchCount, setMatchCount] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [modalOpen, setModalOpen] = useState(false);
-  const [listings, setListings] = useState<Listing[]>([]);
-  const [selectedListing, setSelectedListing] = useState("");
+  const [offerTitle, setOfferTitle] = useState("");
+  const [offerDescription, setOfferDescription] = useState("");
+  const [offerPrice, setOfferPrice] = useState("");
+  const [offerCondition, setOfferCondition] =
+    useState<(typeof OFFER_CONDITIONS)[number]>("good");
   const [offerMessage, setOfferMessage] = useState("");
+  const [offerImages, setOfferImages] = useState<File[]>([]);
   const [submittingOffer, setSubmittingOffer] = useState(false);
+  const [modalError, setModalError] = useState("");
 
   const reload = useCallback(async () => {
     if (!id) return;
@@ -59,14 +87,6 @@ export default function RequestDetails() {
       ]);
       setRequest(req);
       setOffers(offerList);
-      if (user) {
-        try {
-          const matches = await getMatchingListings(id);
-          setMatchCount(matches.count);
-        } catch {
-          setMatchCount(0);
-        }
-      }
     } catch (err) {
       setError(
         extractApiError(err, t("dev4.loadRequestError"), i18n.language as "en" | "ar"),
@@ -74,47 +94,94 @@ export default function RequestDetails() {
     } finally {
       setLoading(false);
     }
-  }, [id, user, t, i18n.language]);
+  }, [id, t, i18n.language]);
 
   useEffect(() => {
     reload();
   }, [reload]);
 
-  const ownerId = request ? getId(request.user) : "";
-  const currentUserId = getCurrentUserId(user);
-  const isOwner = Boolean(currentUserId && ownerId === currentUserId);
+  const ownerId = request ? normalizeId(request.user) : "";
+  const currentUserId = normalizeId(user) || getCurrentUserId(user);
+  const isOwner = Boolean(currentUserId && ownerId && currentUserId === ownerId);
 
-  const openOfferModal = async () => {
+  const imagePreviews = useMemo(
+    () => offerImages.map((file) => ({ file, url: URL.createObjectURL(file) })),
+    [offerImages],
+  );
+
+  useEffect(
+    () => () => {
+      imagePreviews.forEach((p) => URL.revokeObjectURL(p.url));
+    },
+    [imagePreviews],
+  );
+
+  const resetOfferForm = () => {
+    setOfferTitle("");
+    setOfferDescription("");
+    setOfferPrice("");
+    setOfferCondition("good");
+    setOfferMessage("");
+    setOfferImages([]);
+    setModalError("");
+  };
+
+  const openOfferModal = () => {
     if (!user) {
       navigate("/login");
       return;
     }
-    try {
-      const response = await rUserListing(currentUserId);
-      const all: Listing[] = response?.listings || response?.data || response || [];
-      const eligible = (Array.isArray(all) ? all : []).filter(
-        (listing) =>
-          listing.approvalStatus === "approved" &&
-          listing.status === "active" &&
-          !listing.isSold &&
-          getId(listing.category) === getId(request!.category),
-      );
-      setListings(eligible);
-      setSelectedListing(eligible[0]?._id || "");
-      setModalOpen(true);
-    } catch (err) {
-      setError(
-        extractApiError(err, t("dev4.loadListingsError"), i18n.language as "en" | "ar"),
-      );
+    if (!id) return;
+    resetOfferForm();
+    setModalOpen(true);
+  };
+
+  const onOfferImagesChange = (fileList: FileList | null) => {
+    if (!fileList?.length) return;
+    const allowed = ["image/jpeg", "image/png"];
+    const picked = Array.from(fileList).filter((f) => allowed.includes(f.type));
+    if (!picked.length) {
+      setModalError(t("dev4.offerImageTypeError"));
+      return;
     }
+    setModalError("");
+    setOfferImages((prev) => [...prev, ...picked].slice(0, 6));
+  };
+
+  const removeOfferImage = (file: File) => {
+    setOfferImages((prev) => prev.filter((f) => f !== file));
   };
 
   const submitOffer = async () => {
-    if (!id || !selectedListing) return;
+    if (!id) return;
+    const title = offerTitle.trim();
+    const description = offerDescription.trim();
+    const price = Number(offerPrice);
+    if (title.length < 3) {
+      setModalError(t("dev4.offerTitleMin"));
+      return;
+    }
+    if (description.length < 10) {
+      setModalError(t("dev4.offerDescriptionMin"));
+      return;
+    }
+    if (!Number.isFinite(price) || price < 0) {
+      setModalError(t("dev4.offerPriceInvalid"));
+      return;
+    }
+    if (offerImages.length === 0) {
+      setModalError(t("dev4.offerImageRequired"));
+      return;
+    }
     setSubmittingOffer(true);
+    setModalError("");
     try {
       const result = await createOffer(id, {
-        listingId: selectedListing,
+        title,
+        description,
+        price,
+        condition: offerCondition,
+        images: offerImages,
         ...(offerMessage.trim() ? { message: offerMessage.trim() } : {}),
       });
       const conversationId =
@@ -122,15 +189,19 @@ export default function RequestDetails() {
           ? result.offer.conversation
           : (result.offer.conversation as { _id?: string } | undefined)?._id;
       setModalOpen(false);
+      setError("");
       if (conversationId) {
         navigate(`/chat/${conversationId}`);
       } else {
         await reload();
       }
     } catch (err) {
-      setError(
-        extractApiError(err, t("dev4.createOfferError"), i18n.language as "en" | "ar"),
+      const message = extractApiError(
+        err,
+        t("dev4.createOfferError"),
+        i18n.language as "en" | "ar",
       );
+      setModalError(message);
     } finally {
       setSubmittingOffer(false);
     }
@@ -168,7 +239,9 @@ export default function RequestDetails() {
     return typeof request.category === "object" ? request.category.name || "" : "";
   }, [request]);
 
-  if (loading) return <div className="dev4-page dev4-loading">{t("dev4.loading")}</div>;
+  if (loading || authLoading) {
+    return <div className="dev4-page dev4-loading">{t("dev4.loading")}</div>;
+  }
   if (!request) return <div className="dev4-page dev4-error">{error || t("dev4.notFound")}</div>;
 
   return (
@@ -178,12 +251,6 @@ export default function RequestDetails() {
       </Link>
 
       {error && <div className="dev4-error">{error}</div>}
-
-      {user && matchCount > 0 && !isOwner && request.status === "open" && (
-        <div className="dev4-banner">
-          {t("dev4.matchingBanner", { count: matchCount })}
-        </div>
-      )}
 
       <article className="dev4-card">
         <div style={{ display: "flex", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}>
@@ -196,20 +263,34 @@ export default function RequestDetails() {
         </div>
         <h1 style={{ margin: "12px 0" }}>{request.title}</h1>
         <p style={{ lineHeight: 1.7, color: "#4f5f52" }}>{request.description}</p>
-        <motionDetailsGrid>
+        <MotionDetailsGrid>
           <span>{t("dev4.requester")}: {requesterName || t("dev4.unknownUser")}</span>
           <span>{t("dev4.category")}: {categoryName}</span>
           {request.faculty && <span>{t("dev4.fieldFaculty")}: {request.faculty}</span>}
-        </motionDetailsGrid>
+        </MotionDetailsGrid>
 
-        {!isOwner && request.status === "open" && (
+        {request.status !== "open" && (
+          <div className="dev4-hint-box" role="status">
+            {t("dev4.requestClosedHint")}
+          </div>
+        )}
+        {request.status === "open" && isOwner && (
+          <div className="dev4-hint-box" role="status">
+            {t("dev4.ownerCannotOffer")}
+          </div>
+        )}
+        {request.status === "open" && !user && (
+          <Link to="/login" className="dev4-btn dev4-btn-primary dev4-cta-offer">
+            {t("dev4.loginToOffer")}
+          </Link>
+        )}
+        {request.status === "open" && user && !isOwner && (
           <button
             type="button"
-            className="dev4-btn dev4-btn-primary"
-            style={{ marginTop: 16 }}
+            className="dev4-btn dev4-btn-primary dev4-cta-offer"
             onClick={openOfferModal}
           >
-            <HandMetal size={18} />
+            <PackageCheck size={18} strokeWidth={2.25} />
             {t("dev4.iHaveThis")}
           </button>
         )}
@@ -221,22 +302,76 @@ export default function RequestDetails() {
           <div className="dev4-empty dev4-card">{t("dev4.noOffers")}</div>
         ) : (
           offers.map((offer) => {
-            const listing = typeof offer.listing === "object" ? offer.listing : null;
+            const listing =
+              typeof offer.listing === "object" ? offer.listing : null;
+            const thumb = listing ? listingImage(listing) : undefined;
             const conversationId =
-              typeof offer.conversation === "string" ? offer.conversation : undefined;
+              typeof offer.conversation === "string"
+                ? offer.conversation
+                : undefined;
+            const seller = offererName(offer.offerer);
+            const conditionKey = listing?.condition;
+            const conditionLabel =
+              conditionKey && OFFER_CONDITIONS.includes(conditionKey as never)
+                ? t(`dev4.conditions.${conditionKey}`)
+                : conditionKey
+                  ? String(conditionKey).replaceAll("_", " ")
+                  : "";
             return (
-              <div key={offer._id} className="dev4-card dev4-offer-row">
-                <div>
-                  <strong>{listing?.title || t("dev4.listing")}</strong>
-                  <div style={{ color: "#647267", fontSize: 14 }}>
-                    {t(`dev4.offerStatus.${offer.status}`)}
-                    {listing?.price != null && ` • ${listing.price}`}
-                  </div>
-                  {offer.message && <p style={{ margin: "8px 0 0" }}>{offer.message}</p>}
+              <article key={offer._id} className="dev4-card dev4-offer-card">
+                <div className="dev4-offer-card-media">
+                  {thumb ? (
+                    <img src={thumb} alt={listing?.title || ""} />
+                  ) : (
+                    <div className="dev4-offer-card-placeholder" aria-hidden />
+                  )}
                 </div>
-                <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                <div className="dev4-offer-card-body">
+                  <div className="dev4-offer-card-head">
+                    <h3 className="dev4-offer-card-title">
+                      {listing?.title || t("dev4.listing")}
+                    </h3>
+                    <span
+                      className={`dev4-badge dev4-badge-offer-${offer.status}`}
+                    >
+                      {t(`dev4.offerStatus.${offer.status}`)}
+                    </span>
+                  </div>
+                  {listing?.price != null && (
+                    <p className="dev4-offer-card-price">
+                      {t("dev4.budgetValue", { value: listing.price })}
+                    </p>
+                  )}
+                  <div className="dev4-offer-card-meta">
+                    {conditionLabel && (
+                      <span>{t("dev4.offerConditionShort", { value: conditionLabel })}</span>
+                    )}
+                    {listingCategoryName(listing) && (
+                      <span>{listingCategoryName(listing)}</span>
+                    )}
+                    {seller && (
+                      <span>{t("dev4.offerFrom", { name: seller })}</span>
+                    )}
+                  </div>
+                  {listing?.description && (
+                    <p className="dev4-offer-card-description">
+                      {listing.description.length > 200
+                        ? `${listing.description.slice(0, 200)}…`
+                        : listing.description}
+                    </p>
+                  )}
+                  {offer.message && (
+                    <p className="dev4-offer-card-note">
+                      <strong>{t("dev4.offerNoteLabel")}:</strong> {offer.message}
+                    </p>
+                  )}
+                </div>
+                <div className="dev4-offer-card-actions">
                   {conversationId && (
-                    <Link to={`/chat/${conversationId}`} className="dev4-btn dev4-btn-secondary">
+                    <Link
+                      to={`/chat/${conversationId}`}
+                      className="dev4-btn dev4-btn-secondary"
+                    >
                       <MessageCircle size={16} />
                       {t("dev4.openChat")}
                     </Link>
@@ -260,77 +395,149 @@ export default function RequestDetails() {
                     </>
                   )}
                 </div>
-              </div>
+              </article>
             );
           })
         )}
       </section>
 
       {modalOpen && (
-        <motionModal onClose={() => setModalOpen(false)} title={t("dev4.chooseListing")}>
-          {listings.length === 0 ? (
-            <p>{t("dev4.noEligibleListings")}</p>
-          ) : (
-            listings.map((listing) => (
-              <button
-                type="button"
-                key={listing._id}
-                className={`dev4-listing-pick ${selectedListing === listing._id ? "selected" : ""}`}
-                onClick={() => setSelectedListing(listing._id)}
-              >
-                {listingImage(listing) ? (
-                  <img src={listingImage(listing)} alt={listing.title} />
-                ) : (
-                  <motionThumb />
-                )}
-                <div style={{ textAlign: "start" }}>
-                  <strong>{listing.title}</strong>
-                  <div style={{ fontSize: 13, color: "#647267" }}>{listing.price}</div>
+        <MotionModal
+          onClose={() => {
+            setModalOpen(false);
+            resetOfferForm();
+          }}
+          title={t("dev4.offerFormTitle")}
+        >
+          <p className="dev4-modal-hint">
+            {t("dev4.offerFormHint", { category: categoryName })}
+            {request.budget != null
+              ? ` ${t("dev4.offerFormBudget", { value: request.budget })}`
+              : ""}
+          </p>
+          {modalError && <div className="dev4-error dev4-modal-error">{modalError}</div>}
+          <div className="dev4-form dev4-offer-form">
+            <label>
+              {t("dev4.offerTitleLabel")}
+              <input
+                value={offerTitle}
+                onChange={(e) => setOfferTitle(e.target.value)}
+                maxLength={120}
+                placeholder={t("dev4.offerTitlePlaceholder")}
+              />
+            </label>
+            <label>
+              {t("dev4.offerDescriptionLabel")}
+              <textarea
+                value={offerDescription}
+                onChange={(e) => setOfferDescription(e.target.value)}
+                rows={4}
+                maxLength={2000}
+                placeholder={t("dev4.offerDescriptionPlaceholder")}
+              />
+            </label>
+            <div className="dev4-offer-form-row">
+              <label>
+                {t("dev4.offerPriceLabel")}
+                <input
+                  type="number"
+                  min={0}
+                  step={1}
+                  value={offerPrice}
+                  onChange={(e) => setOfferPrice(e.target.value)}
+                  placeholder="0"
+                />
+              </label>
+              <label>
+                {t("dev4.offerConditionLabel")}
+                <select
+                  value={offerCondition}
+                  onChange={(e) =>
+                    setOfferCondition(e.target.value as (typeof OFFER_CONDITIONS)[number])
+                  }
+                >
+                  {OFFER_CONDITIONS.map((value) => (
+                    <option key={value} value={value}>
+                      {t(`dev4.conditions.${value}`)}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
+            <div className="dev4-offer-photos">
+              <span className="dev4-offer-photos-label">{t("dev4.offerPhotosLabel")}</span>
+              <input
+                type="file"
+                accept="image/png,image/jpeg"
+                multiple
+                onChange={(e) => {
+                  onOfferImagesChange(e.target.files);
+                  e.target.value = "";
+                }}
+              />
+              {imagePreviews.length > 0 && (
+                <div className="dev4-offer-preview-grid">
+                  {imagePreviews.map(({ file, url }) => (
+                    <div key={url} className="dev4-offer-preview">
+                      <img src={url} alt="" />
+                      <button type="button" onClick={() => removeOfferImage(file)}>
+                        {t("dev4.removePhoto")}
+                      </button>
+                    </div>
+                  ))}
                 </div>
-              </button>
-            ))
-          )}
-          <label style={{ display: "flex", flexDirection: "column", gap: 8, marginTop: 12 }}>
-            {t("dev4.offerMessageLabel")}
-            <textarea
-              value={offerMessage}
-              onChange={(e) => setOfferMessage(e.target.value)}
-              rows={3}
-              maxLength={500}
-            />
-          </label>
-          <motionModalActions>
+              )}
+            </div>
+            <label>
+              {t("dev4.offerMessageLabel")}
+              <textarea
+                value={offerMessage}
+                onChange={(e) => setOfferMessage(e.target.value)}
+                rows={3}
+                maxLength={500}
+                placeholder={t("dev4.offerMessagePlaceholder")}
+              />
+            </label>
+          </div>
+          <MotionModalActions>
             <button
               type="button"
               className="dev4-btn dev4-btn-primary"
-              disabled={!selectedListing || submittingOffer}
+              disabled={submittingOffer}
               onClick={submitOffer}
             >
               {submittingOffer ? t("dev4.sending") : t("dev4.sendOffer")}
             </button>
-            <button type="button" className="dev4-btn dev4-btn-secondary" onClick={() => setModalOpen(false)}>
+            <button
+              type="button"
+              className="dev4-btn dev4-btn-secondary"
+              onClick={() => {
+                setModalOpen(false);
+                resetOfferForm();
+              }}
+            >
               {t("dev4.cancel")}
             </button>
-          </motionModalActions>
-        </motionModal>
+          </MotionModalActions>
+        </MotionModal>
       )}
     </div>
   );
 }
 
-function motionDetailsGrid({ children }: { children: React.ReactNode }) {
+function MotionDetailsGrid({ children }: { children: React.ReactNode }) {
   return (
-    <motionGrid>{children}</motionGrid>
+    <MotionGrid>{children}</MotionGrid>
   );
 }
 
-function motionGrid({ children }: { children: React.ReactNode }) {
+function MotionGrid({ children }: { children: React.ReactNode }) {
   return (
-    <motionFlex>{children}</motionFlex>
+    <MotionFlex>{children}</MotionFlex>
   );
 }
 
-function motionFlex({ children }: { children: React.ReactNode }) {
+function MotionFlex({ children }: { children: React.ReactNode }) {
   return (
     <div style={{ display: "flex", flexWrap: "wrap", gap: 16, marginTop: 16, color: "#5f6f62" }}>
       {children}
@@ -338,7 +545,7 @@ function motionFlex({ children }: { children: React.ReactNode }) {
   );
 }
 
-function motionModal({
+function MotionModal({
   children,
   onClose,
   title,
@@ -357,14 +564,6 @@ function motionModal({
   );
 }
 
-function motionModalActions({ children }: { children: React.ReactNode }) {
+function MotionModalActions({ children }: { children: React.ReactNode }) {
   return <div className="dev4-form-actions" style={{ marginTop: 16 }}>{children}</div>;
-}
-
-function motionThumb() {
-  return <motionPlaceholder />;
-}
-
-function motionPlaceholder() {
-  return <div style={{ width: 56, height: 56, borderRadius: 10, background: "#eceee9" }} />;
 }

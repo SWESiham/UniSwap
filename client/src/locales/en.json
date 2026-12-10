@@ -745,6 +745,7 @@
     "loadRequestError": "Could not load request",
     "myRequestsTitle": "My requests",
     "myRequestsSubtitle": "Manage the requests you posted.",
+    "myRequestsAccount": "Signed in as {{account}}",
     "noMyRequests": "You have not posted any requests yet.",
     "confirmDelete": "Delete this request?",
     "deleteRequestError": "Could not delete request",
@@ -760,6 +761,9 @@
     "category": "Category",
     "unknownUser": "Student",
     "iHaveThis": "I have this",
+    "ownerCannotOffer": "This is your request. You cannot offer on it — wait for others to respond, or accept offers below.",
+    "loginToOffer": "Log in to offer an item on this request",
+    "requestClosedHint": "This request is no longer open for new offers.",
     "offersSection": "Offers",
     "noOffers": "No offers yet.",
     "offerStatus": {
@@ -769,11 +773,38 @@
       "cancelled": "Cancelled"
     },
     "listing": "Listing",
+    "offerFrom": "From {{name}}",
+    "offerConditionShort": "Condition: {{value}}",
+    "offerNoteLabel": "Seller note",
     "openChat": "Open chat",
     "accept": "Accept",
     "decline": "Decline",
     "chooseListing": "Choose a listing to offer",
-    "noEligibleListings": "You need an approved active listing in the same category.",
+    "offerFormTitle": "Your offer",
+    "offerFormHint": "Describe the item you have in category: {{category}}.",
+    "offerFormBudget": "Request budget: {{value}} EGP.",
+    "offerTitleLabel": "Item title",
+    "offerTitlePlaceholder": "e.g. Casio fx-991ES calculator",
+    "offerDescriptionLabel": "Description",
+    "offerDescriptionPlaceholder": "Condition, edition, included accessories…",
+    "offerPriceLabel": "Your price (EGP)",
+    "offerConditionLabel": "Condition",
+    "offerPhotosLabel": "Photos (at least 1, JPG or PNG)",
+    "removePhoto": "Remove",
+    "offerMessagePlaceholder": "Optional note to the requester",
+    "offerTitleMin": "Title must be at least 3 characters.",
+    "offerDescriptionMin": "Description must be at least 10 characters.",
+    "offerPriceInvalid": "Enter a valid price (0 or more).",
+    "offerImageRequired": "Add at least one photo of your item.",
+    "offerImageTypeError": "Only JPG or PNG images are allowed.",
+    "conditions": {
+      "new": "New",
+      "like_new": "Like new",
+      "used": "Used",
+      "very_good": "Very good",
+      "good": "Good",
+      "acceptable": "Acceptable"
+    },
     "offerMessageLabel": "Intro message (optional)",
     "sendOffer": "Send offer",
     "sending": "Sending...",
@@ -798,5 +829,80 @@
     "quickReply1": "Is this still available?",
     "quickReply2": "Can we meet on campus tomorrow?",
     "quickReply3": "Thanks, sounds good!"
+  },
+  "about": {
+    "pageEyebrow": "Who we are",
+    "pageTitle": "About UniSwap",
+    "tagline": "We connect students on the same campus so textbooks, calculators, and lab gear find a second life — fairly and locally.",
+    "glanceTitle": "In short",
+    "glance": [
+      {
+        "label": "Campus-only",
+        "text": "Listings and requests are meant for your university community, not open classifieds."
+      },
+      {
+        "label": "Peer to peer",
+        "text": "Students trade directly; UniSwap provides the space, chat, and structure."
+      },
+      {
+        "label": "Built to grow",
+        "text": "Born as a DEPI graduation project and improved with real student feedback."
+      }
+    ],
+    "storyTitle": "Our story",
+    "pullQuote": "Students were already helping each other — they just needed one place they could trust.",
+    "storyP1": "UniSwap began when we noticed the same pattern every semester: expensive textbooks and lab gear bought once, used for a few months, then left on a shelf or sold in scattered group chats. Students were already trading with each other — there just was not one trusted place to do it.",
+    "storyP2": "We built UniSwap to bring those exchanges onto a single platform scoped to university life. Sellers publish listings that moderators can review; buyers browse by category and faculty. When someone posts a request for an item, another student can respond from their own listing and continue the conversation in chat.",
+    "storyP3": "The goal is practical, not flashy: save money, reduce waste, and keep deals between people who share the same campus — with clear expectations before you meet in person.",
+    "storyImageAlt": "Students on a university campus",
+    "storyCaption": "Peer-to-peer exchange, designed around how students actually live and study.",
+    "mvSectionTitle": "Mission and vision",
+    "missionTitle": "Mission",
+    "missionText": "Make campus commerce simpler, safer, and more affordable by connecting students who want to pass on what they no longer need with those looking for a fair deal.",
+    "visionTitle": "Vision",
+    "visionText": "Every faculty has a living circular economy on campus — where books, tools, and electronics stay in use longer instead of being discarded after one course.",
+    "principlesTitle": "What we stand for",
+    "principles": [
+      {
+        "title": "Students first",
+        "body": "Features and policies are shaped for university context: faculties, on-campus meet-ups, and student moderation — not generic classifieds."
+      },
+      {
+        "title": "Trust and transparency",
+        "body": "Listings go through approval where required; profiles and chat give both sides enough context before they agree on price and pickup."
+      },
+      {
+        "title": "Sustainability",
+        "body": "Reusing a calculator or textbook is a small act that adds up across thousands of students each year."
+      },
+      {
+        "title": "Community responsibility",
+        "body": "We encourage public meet-ups on campus, respectful communication, and reporting when something does not look right."
+      }
+    ],
+    "platformTitle": "Explore the product",
+    "platformLinks": [
+      {
+        "title": "Marketplace",
+        "body": "Browse categories and faculties, save favorites, and list items for sale or exchange.",
+        "cta": "Go to marketplace"
+      },
+      {
+        "title": "Student requests",
+        "body": "Post what you need or reply when you already have a matching listing.",
+        "cta": "Open requests"
+      },
+      {
+        "title": "Messages",
+        "body": "Continue conversations after an offer — agree on details before you meet on campus.",
+        "cta": "Open messages"
+      }
+    ],
+    "originTitle": "A DEPI graduation project",
+    "originBody": "UniSwap is developed as part of the Digital Egypt Pioneers Initiative (DEPI). It reflects our team's learning in full-stack development, product design, and delivering a real service for student communities — and it will keep evolving with feedback from users on campus.",
+    "footerLead": "New here?",
+    "linkBrowse": "Browse listings",
+    "linkRegister": "Create an account",
+    "footerMeta": "UniSwap — buy less, share more, stay on campus."
   }
 }
