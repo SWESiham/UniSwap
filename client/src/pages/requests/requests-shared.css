@@ -1,0 +1,255 @@
+.dev4-page {
+  width: min(1200px, 92%);
+  margin: 0 auto;
+  padding: 40px 0 64px;
+  color: #304c37;
+}
+
+.dev4-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 28px;
+}
+
+.dev4-header h1 {
+  margin: 0 0 8px;
+  font-size: clamp(28px, 3vw, 34px);
+  font-weight: 800;
+  letter-spacing: -0.5px;
+}
+
+.dev4-header p {
+  margin: 0;
+  color: #647267;
+  line-height: 1.6;
+}
+
+.dev4-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: none;
+  border-radius: 12px;
+  padding: 12px 18px;
+  font-weight: 700;
+  font-size: 14px;
+  cursor: pointer;
+  text-decoration: none;
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+
+.dev4-btn-primary {
+  background: #41634b;
+  color: #fff;
+}
+
+.dev4-btn-primary:hover {
+  background: #54735c;
+  transform: translateY(-1px);
+}
+
+.dev4-btn-secondary {
+  background: #fffefa;
+  color: #304c37;
+  border: 1px solid #dce3d7;
+}
+
+.dev4-btn-danger {
+  background: #b42318;
+  color: #fff;
+}
+
+.dev4-card {
+  background: #fffefa;
+  border: 1px solid #e6e9e1;
+  border-radius: 16px;
+  padding: 20px;
+}
+
+.dev4-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.dev4-toolbar input,
+.dev4-toolbar select,
+.dev4-form input,
+.dev4-form textarea,
+.dev4-form select {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 14px 16px;
+  border-radius: 12px;
+  border: 1px solid #e4e5dc;
+  background: #fff;
+  color: #304c37;
+  font-size: 15px;
+}
+
+.dev4-toolbar input {
+  flex: 1;
+  min-width: 220px;
+}
+
+.dev4-toolbar select {
+  min-width: 180px;
+  width: auto;
+}
+
+.dev4-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 16px;
+}
+
+.dev4-request-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  text-decoration: none;
+  color: inherit;
+  transition: box-shadow 0.15s ease, transform 0.15s ease;
+}
+
+.dev4-request-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(48, 76, 55, 0.08);
+}
+
+.dev4-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: capitalize;
+}
+
+.dev4-badge-open {
+  background: #e8f3ea;
+  color: #2f6b3c;
+}
+
+.dev4-badge-fulfilled {
+  background: #edf3ff;
+  color: #2f4f9c;
+}
+
+.dev4-badge-closed {
+  background: #f2f2f2;
+  color: #666;
+}
+
+.dev4-empty,
+.dev4-error,
+.dev4-loading {
+  padding: 28px;
+  text-align: center;
+  color: #647267;
+}
+
+.dev4-banner {
+  margin-bottom: 20px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: #eef7f0;
+  border: 1px solid #cfe3d3;
+  color: #2f5a39;
+}
+
+.dev4-form {
+  max-width: 720px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.dev4-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.dev4-form-actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+
+.dev4-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(16, 24, 18, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 50;
+}
+
+.dev4-modal {
+  width: min(560px, 100%);
+  max-height: 80vh;
+  overflow: auto;
+  background: #fffefa;
+  border-radius: 16px;
+  padding: 20px;
+  border: 1px solid #e6e9e1;
+}
+
+.dev4-listing-pick {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 12px;
+  border: 1px solid #e3e8df;
+  border-radius: 12px;
+  margin-bottom: 10px;
+  cursor: pointer;
+}
+
+.dev4-listing-pick.selected {
+  border-color: #41634b;
+  background: #f3faf4;
+}
+
+.dev4-listing-pick img {
+  width: 56px;
+  height: 56px;
+  object-fit: cover;
+  border-radius: 10px;
+  background: #f0f0f0;
+}
+
+.dev4-offers {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.dev4-offer-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.dev4-toast {
+  margin-bottom: 16px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #edf7ef;
+  color: #2d6438;
+  border: 1px solid #cfe8d4;
+}

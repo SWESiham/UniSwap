@@ -7,6 +7,7 @@ import {
 import { AuthContext } from "../context/AuthContext";
 import { api } from "../services/api";
 import { getFavorites } from "../services/favorites.api";
+import { getConversationSummary } from "../services/conversations.api";
 import "./Navbar.css";
 
 const NAV_LINKS = [
@@ -22,6 +23,7 @@ export const Navbar = () => {
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [favoriteCount, setFavoriteCount] = useState(0);
+  const [chatUnread, setChatUnread] = useState(0);
   const location = useLocation();
 
   const handleLogout = async () => {
@@ -52,6 +54,27 @@ export const Navbar = () => {
       document.body.style.overflow = "unset";
     };
   }, [isSidebarOpen]);
+
+  useEffect(() => {
+    const loadChatUnread = async () => {
+      if (!user) {
+        setChatUnread(0);
+        return;
+      }
+      try {
+        const summary = await getConversationSummary();
+        setChatUnread(summary.totalUnread ?? 0);
+      } catch (error) {
+        console.error("Failed to load chat unread count:", error);
+      }
+    };
+
+    loadChatUnread();
+    window.addEventListener("chat-unread-updated", loadChatUnread);
+    return () => {
+      window.removeEventListener("chat-unread-updated", loadChatUnread);
+    };
+  }, [user]);
 
   useEffect(() => {
     const loadFavoriteCount = async () => {
@@ -138,7 +161,7 @@ export const Navbar = () => {
           <Link to="/chat">
             <button className="action-btn badge-container">
               <MessageCircle size={20} />
-              <span className="badge">0</span>
+              {chatUnread > 0 && <span className="badge">{chatUnread}</span>}
             </button>
           </Link>
 

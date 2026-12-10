@@ -20,6 +20,12 @@ import { ListingsModeration } from "../pages/admin/ListingsModeration";
 import { ReportsManagement } from "../pages/admin/ReportsManagement";
 import { CategoriesManagement } from "../pages/admin/CategoriesManagement";
 import { AdminActivity } from "../pages/admin/AdminActivity";
+import RequestsBoard from "../pages/requests/RequestsBoard";
+import RequestForm from "../pages/requests/RequestForm";
+import RequestDetails from "../pages/requests/RequestDetails";
+import MyRequests from "../pages/requests/MyRequests";
+import MessagesList from "../pages/chat/MessagesList";
+import ChatThread from "../pages/chat/ChatThread";
 
 export const AppRoutes = () => {
   return (
@@ -37,6 +43,14 @@ export const AppRoutes = () => {
           <Route path="/add-item" element={<AddItem />} />
           <Route path="/edit-item/:id" element={<AddItem />} />
           <Route path="/product/:id" element={<ProductDetails />} />
+          <Route path="/requests" element={<RequestsBoard />} />
+          <Route path="/requests/new" element={<RequestForm />} />
+          <Route path="/requests/mine" element={<MyRequests />} />
+          <Route path="/requests/:id/edit" element={<RequestForm />} />
+          <Route path="/requests/:id" element={<RequestDetails />} />
+          <Route path="/chat" element={<MessagesList />}>
+            <Route path=":conversationId" element={<ChatThread />} />
+          </Route>
         </Route>
 
         <Route element={<AdminRoute />}>
