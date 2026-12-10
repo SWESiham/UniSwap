@@ -1,5 +1,5 @@
 import { useContext, useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { AuthContext } from "../../context/AuthContext";
 import { deleteRequest, getMyRequests } from "../../services/requests.api";
@@ -10,6 +10,7 @@ import "./requests-shared.css";
 export default function MyRequests() {
   const { user, loading: authLoading } = useContext(AuthContext);
   const navigate = useNavigate();
+  const location = useLocation();
   const { t, i18n } = useTranslation();
   const [requests, setRequests] = useState<StudentRequest[]>([]);
   const [page, setPage] = useState(1);
@@ -19,15 +20,20 @@ export default function MyRequests() {
   const limit = 10;
 
   useEffect(() => {
-    if (!authLoading && !user) navigate("/login", { replace: true });
-  }, [authLoading, user, navigate]);
+    if (authLoading) return;
 
-  useEffect(() => {
-    if (!user) return;
+    const token = localStorage.getItem("token");
+    if (!token) {
+      navigate("/login", { replace: true });
+      return;
+    }
+
     let cancelled = false;
+
     const load = async () => {
+      setLoading(true);
+      setError("");
       try {
-        setLoading(true);
         const data = await getMyRequests({ page, limit });
         if (!cancelled) {
           setRequests(data.requests);
@@ -36,26 +42,39 @@ export default function MyRequests() {
       } catch (err) {
         if (!cancelled) {
           setError(
-            extractApiError(err, t("dev4.loadRequestsError"), i18n.language as "en" | "ar"),
+            extractApiError(
+              err,
+              t("dev4.loadRequestsError"),
+              i18n.language as "en" | "ar",
+            ),
           );
+          setRequests([]);
+          setTotal(0);
         }
       } finally {
         if (!cancelled) setLoading(false);
       }
     };
-    load();
+
+    void load();
+
     return () => {
       cancelled = true;
     };
-  }, [user, page, t, i18n.language]);
+  }, [authLoading, page, location.pathname, navigate, t, i18n.language]);
 
   const totalPages = Math.max(1, Math.ceil(total / limit));
+  const accountLabel =
+    (user as { email?: string } | null)?.email ||
+    (user as { name?: string } | null)?.name ||
+    "";
 
   const handleDelete = async (id: string) => {
     if (!window.confirm(t("dev4.confirmDelete"))) return;
     try {
       await deleteRequest(id);
       setRequests((prev) => prev.filter((r) => r._id !== id));
+      setTotal((prev) => Math.max(0, prev - 1));
     } catch (err) {
       setError(
         extractApiError(err, t("dev4.deleteRequestError"), i18n.language as "en" | "ar"),
@@ -73,6 +92,11 @@ export default function MyRequests() {
         <div>
           <h1>{t("dev4.myRequestsTitle")}</h1>
           <p>{t("dev4.myRequestsSubtitle")}</p>
+          {accountLabel ? (
+            <p className="dev4-account-hint">
+              {t("dev4.myRequestsAccount", { account: accountLabel })}
+            </p>
+          ) : null}
         </div>
         <Link to="/requests/new" className="dev4-btn dev4-btn-primary">
           {t("dev4.postRequest")}
@@ -85,7 +109,7 @@ export default function MyRequests() {
       ) : (
         <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
           {requests.map((request) => (
-            <motionRow
+            <RequestRow
               key={request._id}
               request={request}
               onDelete={() => handleDelete(request._id)}
@@ -122,7 +146,7 @@ export default function MyRequests() {
   );
 }
 
-function motionRow({
+function RequestRow({
   request,
   onDelete,
   t,
@@ -132,15 +156,15 @@ function motionRow({
   t: (key: string, options?: Record<string, unknown>) => string;
 }) {
   return (
-    <motionCard className="dev4-card">
-      <motionCardHeader>
+    <RequestRowCard className="dev4-card">
+      <RequestRowCardHeader>
         <div>
           <span className={`dev4-badge dev4-badge-${request.status}`}>
             {t(`dev4.status.${request.status}`)}
           </span>
           <h3 style={{ margin: "8px 0 0" }}>{request.title}</h3>
         </div>
-        <motionActions>
+        <RequestRowActions>
           {request.status === "open" && (
             <Link to={`/requests/${request._id}/edit`} className="dev4-btn dev4-btn-secondary">
               {t("dev4.edit")}
@@ -152,23 +176,23 @@ function motionRow({
           <button type="button" className="dev4-btn dev4-btn-danger" onClick={onDelete}>
             {t("dev4.delete")}
           </button>
-        </motionActions>
-      </motionCardHeader>
-    </motionCard>
+        </RequestRowActions>
+      </RequestRowCardHeader>
+    </RequestRowCard>
   );
 }
 
-function motionCard({
+function RequestRowCard({
   className,
   children,
 }: {
   className?: string;
   children: React.ReactNode;
 }) {
-  return <motionWrapper className={className}>{children}</motionWrapper>;
+  return <RequestRowWrapper className={className}>{children}</RequestRowWrapper>;
 }
 
-function motionCardHeader({ children }: { children: React.ReactNode }) {
+function RequestRowCardHeader({ children }: { children: React.ReactNode }) {
   return (
     <div style={{ display: "flex", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}>
       {children}
@@ -176,21 +200,21 @@ function motionCardHeader({ children }: { children: React.ReactNode }) {
   );
 }
 
-function motionActions({ children }: { children: React.ReactNode }) {
+function RequestRowActions({ children }: { children: React.ReactNode }) {
   return <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>{children}</div>;
 }
 
-function motionWrapper({
+function RequestRowWrapper({
   className,
   children,
 }: {
   className?: string;
   children: React.ReactNode;
 }) {
-  return <motionDiv className={className}>{children}</motionDiv>;
+  return <RequestRowDiv className={className}>{children}</RequestRowDiv>;
 }
 
-function motionDiv({
+function RequestRowDiv({
   className,
   children,
 }: {

@@ -1,6 +1,7 @@
 import { Router } from "express";
 import rateLimit from "express-rate-limit";
-import { dashboard, myItems, publicProfile, requestsUnavailable } from "../controllers/dashboard.controller";
+import { dashboard, myItems, publicProfile } from "../controllers/dashboard.controller";
+import { getMyRequests } from "../controllers/request.controller";
 import { getMe, updateMe } from "../controllers/user.controller";
 import { register } from "../controllers/auth.controller";
 import { authenticate } from "../middlewares/auth.middleware";
@@ -13,6 +14,6 @@ router.get("/me/dashboard", authenticate, dashboard);
 router.get("/me/listings", authenticate, myItems);
 router.get("/me/sold", authenticate, myItems);
 router.get("/me/favorites", authenticate, myItems);
-router.get("/me/requests", authenticate, requestsUnavailable);
+router.get("/me/requests", authenticate, getMyRequests);
 router.get("/:id", publicProfile);
 export default router;

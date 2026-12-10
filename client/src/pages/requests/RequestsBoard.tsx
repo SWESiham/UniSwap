@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { Plus, Search } from "lucide-react";
 import { useTranslation } from "react-i18next";
@@ -18,6 +18,28 @@ function getUserName(user: StudentRequest["user"]) {
   return "";
 }
 
+function getCategoryId(category: StudentRequest["category"]) {
+  if (typeof category === "object" && category?._id) return String(category._id);
+  if (typeof category === "string") return category;
+  return "";
+}
+
+function requestMatchesFilters(
+  request: StudentRequest,
+  search: string,
+  category: string,
+) {
+  if (category && getCategoryId(request.category) !== category) {
+    return false;
+  }
+  if (search) {
+    const q = search.toLowerCase();
+    const haystack = `${request.title} ${request.description}`.toLowerCase();
+    if (!haystack.includes(q)) return false;
+  }
+  return true;
+}
+
 export default function RequestsBoard() {
   const { t, i18n } = useTranslation();
   const [requests, setRequests] = useState<StudentRequest[]>([]);
@@ -27,6 +49,7 @@ export default function RequestsBoard() {
   const [category, setCategory] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const fetchSeq = useRef(0);
 
   useEffect(() => {
     const timer = setTimeout(() => setSearch(searchInput.trim()), 350);
@@ -42,31 +65,39 @@ export default function RequestsBoard() {
   }, []);
 
   useEffect(() => {
-    let cancelled = false;
+    const seq = ++fetchSeq.current;
     const load = async () => {
       try {
         setLoading(true);
         setError("");
-        const data = await getRequests({
-          ...(search ? { search } : {}),
-          ...(category ? { category } : {}),
-        });
-        if (!cancelled) setRequests(data.requests);
+        setRequests([]);
+
+        const params: { search?: string; category?: string } = {};
+        if (search) params.search = search;
+        if (category) params.category = category;
+
+        const data = await getRequests(params);
+        if (seq !== fetchSeq.current) return;
+
+        const list = Array.isArray(data.requests) ? data.requests : [];
+        setRequests(list);
       } catch (err) {
-        if (!cancelled) {
-          setError(
-            extractApiError(err, t("dev4.loadRequestsError"), i18n.language as "en" | "ar"),
-          );
-        }
+        if (seq !== fetchSeq.current) return;
+        setRequests([]);
+        setError(
+          extractApiError(err, t("dev4.loadRequestsError"), i18n.language as "en" | "ar"),
+        );
       } finally {
-        if (!cancelled) setLoading(false);
+        if (seq === fetchSeq.current) setLoading(false);
       }
     };
-    load();
-    return () => {
-      cancelled = true;
-    };
+    void load();
   }, [search, category, t, i18n.language]);
+
+  const visibleRequests = useMemo(
+    () => requests.filter((r) => requestMatchesFilters(r, search, category)),
+    [requests, search, category],
+  );
 
   const headerSubtitle = useMemo(
     () => t("dev4.boardSubtitle"),
@@ -75,7 +106,7 @@ export default function RequestsBoard() {
 
   return (
     <div className="dev4-page">
-      <motionHeader
+      <BoardHeader
         title={t("dev4.boardTitle")}
         subtitle={headerSubtitle}
         action={
@@ -114,13 +145,13 @@ export default function RequestsBoard() {
 
       {loading && <div className="dev4-loading">{t("dev4.loading")}</div>}
       {!loading && error && <div className="dev4-error">{error}</div>}
-      {!loading && !error && requests.length === 0 && (
+      {!loading && !error && visibleRequests.length === 0 && (
         <div className="dev4-empty dev4-card">{t("dev4.noRequests")}</div>
       )}
 
-      {!loading && !error && requests.length > 0 && (
+      {!loading && !error && visibleRequests.length > 0 && (
         <div className="dev4-grid">
-          {requests.map((request) => (
+          {visibleRequests.map((request) => (
             <Link
               key={request._id}
               to={`/requests/${request._id}`}
@@ -140,7 +171,7 @@ export default function RequestsBoard() {
                   ? `${request.description.slice(0, 140)}…`
                   : request.description}
               </p>
-              <motionMeta
+              <BoardMeta
                 category={getCategoryName(request.category)}
                 requester={getUserName(request.user)}
                 offers={request.offersCount ?? 0}
@@ -154,7 +185,7 @@ export default function RequestsBoard() {
   );
 }
 
-function motionHeader({
+function BoardHeader({
   title,
   subtitle,
   action,
@@ -174,7 +205,7 @@ function motionHeader({
   );
 }
 
-function motionMeta({
+function BoardMeta({
   category,
   requester,
   offersLabel,

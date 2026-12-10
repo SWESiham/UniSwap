@@ -18,12 +18,17 @@ export async function getMyRequests(params?: {
   status?: string;
 }) {
   const res = await api.get<{
-    requests: StudentRequest[];
-    total: number;
-    page: number;
-    limit: number;
+    requests?: StudentRequest[];
+    total?: number;
+    page?: number;
+    limit?: number;
   }>("/api/requests/me", { params });
-  return res.data;
+  return {
+    requests: res.data.requests ?? [],
+    total: res.data.total ?? 0,
+    page: res.data.page ?? 1,
+    limit: res.data.limit ?? 10,
+  };
 }
 
 export async function getRequestById(id: string) {

@@ -22,6 +22,11 @@ export async function getMe(req: AuthRequest, res: Response) {
     try {
         const user = await getUserProfile(req.user!.id);
         if (!user) { res.status(404).json({ error: "User not found" }); return; }
-        res.json({ user });
+        res.json({
+            user: {
+                ...user.toObject(),
+                id: user._id.toString(),
+            },
+        });
     } catch { res.status(500).json({ error: "Could not load profile" }); }
 }

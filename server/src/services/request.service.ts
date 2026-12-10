@@ -4,6 +4,24 @@ import Category from "../models/Category";
 import Listing from "../models/Listing";
 import type { CreateRequestInput, UpdateRequestInput } from "../validators/request.validator";
 
+function parseOwnerUserId(userId: string) {
+  if (!mongoose.isValidObjectId(userId)) {
+    throw { status: 400, message: "Invalid user ID" };
+  }
+  return {
+    objectId: new mongoose.Types.ObjectId(userId),
+    idString: userId,
+  };
+}
+
+/** Match requests owned by the authenticated user (handles ObjectId + legacy requester). */
+function buildOwnerFilter(userId: string) {
+  const { objectId, idString } = parseOwnerUserId(userId);
+  return {
+    $or: [{ user: objectId }, { user: idString }, { requester: objectId }],
+  };
+}
+
 export const createRequestService = async (
   data: CreateRequestInput,
   userId: string,
@@ -23,14 +41,18 @@ export const createRequestService = async (
     throw { status: 404, message: "Category not found or inactive" };
   }
 
-  return Request.create({
+  const { objectId } = parseOwnerUserId(userId);
+
+  const created = await Request.create({
     title,
     description,
     category,
-    user: userId,
+    user: objectId,
     ...(budget !== undefined ? { budget } : {}),
     ...(faculty !== undefined ? { faculty } : {}),
   });
+
+  return created.populate("category", "name");
 };
 
 interface GetRequestsOptions {
@@ -57,7 +79,7 @@ export const getRequestsService = async (options: GetRequestsOptions = {}) => {
     if (!mongoose.isValidObjectId(category)) {
       throw { status: 400, message: "Invalid category ID" };
     }
-    filter.category = category;
+    filter.category = new mongoose.Types.ObjectId(category);
   }
 
   return Request.find(filter)
@@ -79,7 +101,7 @@ export const getMyRequestsService = async ({
   limit = 10,
   status,
 }: GetMyRequestsOptions) => {
-  const filter: Record<string, unknown> = { user: userId };
+  const filter: Record<string, unknown> = buildOwnerFilter(userId);
   if (status && ["open", "fulfilled", "closed"].includes(status)) {
     filter.status = status;
   }
@@ -139,7 +161,7 @@ export const updateRequestService = async (
   const updatedRequest = await Request.findOneAndUpdate(
     {
       _id: id,
-      user: userId,
+      ...buildOwnerFilter(userId),
       status: "open",
     },
     {
@@ -174,7 +196,7 @@ export const deleteRequestService = async (id: string, userId: string) => {
 
   const deletedRequest = await Request.findOneAndDelete({
     _id: id,
-    user: userId,
+    ...buildOwnerFilter(userId),
   });
 
   if (!deletedRequest) {
@@ -197,24 +219,28 @@ export const getMatchingListingsService = async (
     throw { status: 404, message: "Request not found" };
   }
 
+  if (!mongoose.isValidObjectId(sellerId)) {
+    throw { status: 400, message: "Invalid seller ID" };
+  }
+
   const listingFilter: Record<string, unknown> = {
-    seller: sellerId,
+    seller: new mongoose.Types.ObjectId(sellerId),
     approvalStatus: "approved",
     status: "active",
     isSold: false,
     category: request.category,
   };
 
-  if (request.budget != null) {
-    listingFilter.price = { $lte: request.budget };
-  }
-
   const listings = await Listing.find(listingFilter)
     .populate("category", "name")
     .sort({ createdAt: -1 })
-    .limit(10);
+    .limit(20);
 
-  const count = await Listing.countDocuments(listingFilter);
+  const count = listings.length;
+  const countWithinBudget =
+    request.budget != null
+      ? listings.filter((listing) => listing.price <= request.budget!).length
+      : count;
 
-  return { count, listings };
+  return { count, countWithinBudget, listings };
 };
