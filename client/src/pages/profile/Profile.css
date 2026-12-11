@@ -1,0 +1,59 @@
+.account-profile { padding: clamp(20px, 5vw, 64px) 16px; min-height: 65vh; }
+.account-profile-card {
+  max-width: 620px;
+  margin: auto;
+  padding: clamp(20px, 5vw, 36px);
+  border: 1px solid #e5e1f1;
+  border-radius: 24px;
+  background: #fff;
+  color: #20213a;
+  overflow-wrap: anywhere;
+}
+:root[data-theme="dark"] .account-profile-card {
+  background: #181c2b;
+  color: #f1effa;
+  border-color: #383c50;
+}
+.account-profile-card h1 { font-size: 1.8rem; margin: 0 0 20px; }
+.account-profile-card dt { font-weight: 700; }
+.account-profile-card dd { margin: 4px 0 18px; }
+.account-profile-card fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+.account-profile-card label { display: grid; gap: 6px; margin-bottom: 16px; }
+.account-profile-card input { padding: 10px; border: 1px solid #8f8ba1; border-radius: 8px; }
+.account-profile-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 16px; }
+.account-profile-card button, .account-profile-primary {
+  display: inline-block;
+  padding: 10px 16px;
+  background: #6558d3;
+  color: white;
+  border: 0;
+  border-radius: 9px;
+}
+.account-profile-card button:disabled { opacity: .65; }
+
+.account-dashboard { max-width: 850px; }
+.account-dashboard h1 { margin-top: 14px; }
+.account-dashboard-sections { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 22px; }
+.account-dashboard-sections button[aria-pressed="false"] { background: transparent; color: inherit; border: 1px solid #8f8ba1; }
+.account-dashboard-items { list-style: none; padding: 0; }
+.account-dashboard-items li { display: flex; flex-wrap: wrap; gap: 8px 18px; padding: 14px 0; border-bottom: 1px solid #8f8ba166; }
+.account-dashboard-items a { flex: 1 1 230px; font-weight: 700; }
+.account-dashboard a { text-decoration: underline; }
+
+.account-profile-card > .account-language {
+  display: flex;
+  width: fit-content;
+  margin: 0 0 14px auto;
+  direction: ltr;
+}
+
+.account-profile-card > .account-language .us-lang-btn {
+  touch-action: manipulation;
+}
+
+@media (max-width: 650px) {
+  .account-profile-card > .account-language .us-lang-btn {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}

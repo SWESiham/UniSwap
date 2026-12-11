@@ -9,7 +9,7 @@ export const AuthProvider = ({ children }: { children: any }) => {  const [user,
   async function logout() {
     if (localStorage.getItem("token")) {
       try {
-        await api.post("/auth/logout", {}, { timeout: 10000 });
+        await api.post("/api/auth/logout", {}, { timeout: 10000 });
       } catch (error) {
         // لو الجلسة منتهية أو الحساب محظور، نكمل الخروج المحلي.
         if (!axios.isAxiosError(error) || ![401, 403].includes(error.response?.status ?? 0)) {

@@ -406,3 +406,36 @@
     font-size: 10px;
   }
 }
+
+.auth-header-actions { display: flex; align-items: center; flex-wrap: wrap; justify-content: flex-end; gap: 8px 14px; }
+.auth-forgot { text-align: end; }
+.auth-password button { right: auto; inset-inline-end: 7px; }
+.auth-password input { padding: 0 13px; padding-inline-end: 48px; }
+.auth-page:dir(rtl) :is(.lucide-arrow-left, .lucide-arrow-right) { transform: scaleX(-1); }
+.auth-page input[type="email"] { direction: ltr; }
+
+:is(.auth-header .us-lang-switcher, .account-language) {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  background: #fffefa;
+  border: 1px solid #dfe4da;
+  border-radius: 9999px;
+  padding: 2px;
+}
+:is(.auth-header, .account-language) .us-lang-btn {
+  border: none;
+  border-radius: 9999px;
+  background: transparent;
+  color: #647267;
+  min-width: 38px;
+  min-height: 32px;
+  padding: 4px 10px;
+  font-size: .75rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+:is(.auth-header, .account-language) .us-lang-btn.active { background: #54735c; color: white; }
+@media (pointer: coarse) {
+  :is(.auth-header, .account-language) .us-lang-btn { min-height: 44px; min-width: 44px; }
+}

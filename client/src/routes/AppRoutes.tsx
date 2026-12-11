@@ -10,6 +10,11 @@ import { AdminLogin } from "../pages/auth/AdminLogin";
 import { MainLayout } from "../layouts/MainLayout";
 import { AdminLayout } from "../layouts/AdminLayout";
 import { AdminRoute } from "./AdminRoute";
+import { AccountRoute } from "./AccountRoute";
+import { Profile } from "../pages/profile/Profile";
+import { EditProfile } from "../pages/profile/EditProfile";
+import { Settings } from "../pages/profile/Settings";
+import { Dashboard } from "../pages/profile/Dashboard";
 
 import Home from "../pages/marketplace/Home";
 import About from "../pages/marketplace/About";
@@ -39,6 +44,12 @@ export const AppRoutes = () => {
         <Route path="/admin/login" element={<AdminLogin />} />
         
         <Route element={<MainLayout />}>
+          <Route element={<AccountRoute />}>
+            <Route path="/profile" element={<Profile />} />
+            <Route path="/profile/edit" element={<EditProfile />} />
+            <Route path="/settings" element={<Settings />} />
+            <Route path="/dashboard" element={<Dashboard />} />
+          </Route>
           <Route path="/" element={<Home />} />
           <Route path="/browse" element={<Browse />} />
           <Route path="/about" element={<About />} />
