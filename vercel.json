@@ -1,0 +1,14 @@
+{
+  "services": [
+    {
+      "name": "client",
+      "root": "client",
+      "routePrefix": "/"
+    },
+    {
+      "name": "server",
+      "root": "server",
+      "routePrefix": "/api"
+    }
+  ]
+}
