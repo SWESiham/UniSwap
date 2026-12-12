@@ -1,14 +1,26 @@
 {
-  "services": [
+  "version": 2,
+  "builds": [
     {
-      "name": "client",
-      "root": "client",
-      "routePrefix": "/"
+      "src": "server/src/server.ts",
+      "use": "@vercel/node"
     },
     {
-      "name": "server",
-      "root": "server",
-      "routePrefix": "/api"
+      "src": "client/package.json",
+      "use": "@vercel/static-build",
+      "config": {
+        "distDir": "dist"
+      }
+    }
+  ],
+  "routes": [
+    {
+      "src": "/api/(.*)",
+      "dest": "/server/src/server.ts"
+    },
+    {
+      "src": "/(.*)",
+      "dest": "/client/$1"
     }
   ]
 }
