@@ -34,6 +34,7 @@ export default function ChatThread() {
   const [error, setError] = useState("");
   const [sending, setSending] = useState(false);
   const bottomRef = useRef<HTMLDivElement | null>(null);
+  const prevCountRef = useRef(0);
 
   const quickReplies = useMemo(
     () => [
@@ -60,6 +61,10 @@ export default function ChatThread() {
       window.dispatchEvent(new CustomEvent("chat-unread-updated"));
     },
   });
+
+  useEffect(() => {
+    prevCountRef.current = 0;
+  }, [conversationId]);
 
   useEffect(() => {
     if (!conversationId) return;
@@ -92,8 +97,11 @@ export default function ChatThread() {
   }, [conversationId, t, i18n.language]);
 
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages]);
+    if (messages.length > prevCountRef.current) {
+      bottomRef.current?.scrollIntoView({ behavior: "auto" });
+    }
+    prevCountRef.current = messages.length;
+  }, [messages.length]);
 
   const listing =
     conversation && typeof conversation.listing === "object"
@@ -104,7 +112,7 @@ export default function ChatThread() {
     const body = text.trim();
     if (!body || !conversationId) return;
     setSending(true);
-  setError("");
+    setError("");
     try {
       try {
         const sent = await sendMessage(body);
@@ -129,9 +137,7 @@ export default function ChatThread() {
         {listing?.title || t("dev4.chatThread")}
       </div>
 
-      {listing && (
-        <ChatProductCard listing={listing} t={t} />
-      )}
+      {listing && <ChatProductCard listing={listing} t={t} />}
 
       <div className="chat-safety-banner">{t("dev4.safetyBanner")}</div>
 

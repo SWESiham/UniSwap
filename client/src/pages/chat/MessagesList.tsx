@@ -16,11 +16,14 @@ function otherParticipant(conversation: Conversation, userId?: string) {
 }
 
 function getParticipantId(participant: Conversation["participants"][number]) {
+  if (!participant) return "";
   return typeof participant === "object" ? participant._id : participant;
 }
 
 function listingTitle(conversation: Conversation) {
-  if (typeof conversation.listing === "object") return conversation.listing.title;
+  if (conversation.listing && typeof conversation.listing === "object") {
+    return conversation.listing.title ?? "";
+  }
   return "";
 }
 
@@ -33,9 +36,9 @@ export default function MessagesList() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  const load = async () => {
+  const load = async (showSpinner = false) => {
     try {
-      setLoading(true);
+      if (showSpinner) setLoading(true);
       const data = await getConversations();
       setConversations(data);
     } catch (err) {
@@ -43,7 +46,7 @@ export default function MessagesList() {
         extractApiError(err, t("dev4.loadChatsError"), i18n.language as "en" | "ar"),
       );
     } finally {
-      setLoading(false);
+      if (showSpinner) setLoading(false);
     }
   };
 
@@ -52,12 +55,12 @@ export default function MessagesList() {
       navigate("/login", { replace: true });
       return;
     }
-    if (user) load();
+    if (user) load(true);
   }, [authLoading, user, navigate]);
 
   useChatSocket({
     onConversationUpdated: () => {
-      if (user) load();
+      if (user) load(false);
     },
   });
 
