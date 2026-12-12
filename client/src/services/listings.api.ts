@@ -68,3 +68,10 @@ export const rCategoryListings = async (categoryId: string) => {
     return [];
   }
 };
+
+export async function contactSeller(listingId: string, message?: string) {
+  const res = await api.post(`api/listings/${listingId}/contact`, {
+    ...(message?.trim() ? { message: message.trim() } : {}),
+  });
+  return res.data.conversation as { _id: string };
+}

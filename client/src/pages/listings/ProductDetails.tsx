@@ -1,14 +1,18 @@
 import { useContext, useEffect, useState, type FormEvent } from "react";
 import "./ProductDetails.css";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { Flag, X } from "lucide-react";
+import { Flag, MessageCircle, Package, X } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import {
+  contactSeller,
   dListing,
   rListing,
   rUserListing,
   sListing,
   rCategoryListings,
 } from "../../services/listings.api";
+import { extractApiError } from "../../utils";
+import { getListingCover, getListingGalleryUrls } from "../../utils/mediaUrl";
 import ProductCard from "../../components/marketplace/ProductCard";
 import { AuthContext } from "../../context/AuthContext";
 import { createReportApi, type ReportTargetType } from "../../services/reports.api";
@@ -16,14 +20,17 @@ import type { ReportReason } from "../../services/admin.api";
 
 const ProductDetails = () => {
   const [actImg, setActImg] = useState(0);
-  const imgURL = "http://localhost:5000";
+  const [mainImageFailed, setMainImageFailed] = useState(false);
   const [list, setList] = useState<any>(null);
   const [lists, setLists] = useState<any[]>([]);
   const [similarItems, setSimilarItems] = useState<any[]>([]);
   const { id } = useParams<{ id: string }>();
   const nav = useNavigate();
   const { user } = useContext(AuthContext);
+  const { t, i18n } = useTranslation();
   const [isMarkingSold, setIsMarkingSold] = useState(false);
+  const [contactingSeller, setContactingSeller] = useState(false);
+  const [contactError, setContactError] = useState("");
 
   const [reportOpen, setReportOpen] = useState(false);
   const [reportTargetType, setReportTargetType] = useState<ReportTargetType>("listing");
@@ -66,6 +73,7 @@ const ProductDetails = () => {
         const listing = await rListing(id);
         setList(listing);
         setActImg(0);
+        setMainImageFailed(false);
 
         const sellerId = listing?.seller?._id;
         if (sellerId) {
@@ -116,10 +124,39 @@ const ProductDetails = () => {
       .join("");
   };
 
-  const imgs = list?.images?.map((img: string) => `${imgURL}${img}`) || [];
+  const galleryUrls = getListingGalleryUrls(list.images, list._id);
   const isSold = list.status === "sold" || list.isSold;
   const viewerId = user?._id || user?.id;
   const isOwner = Boolean(viewerId && list.seller?._id && viewerId === list.seller._id);
+  const canContactSeller =
+    !isOwner &&
+    !isSold &&
+    list.approvalStatus === "approved" &&
+    list.status === "active";
+
+  const handleContactSeller = async () => {
+    if (!id) return;
+    if (!user) {
+      nav("/login", { state: { from: `/product/${id}` } });
+      return;
+    }
+    setContactingSeller(true);
+    setContactError("");
+    try {
+      const conversation = await contactSeller(id);
+      nav(`/chat/${conversation._id}`);
+    } catch (err) {
+      setContactError(
+        extractApiError(
+          err,
+          t("dev4.contactSellerError"),
+          i18n.language as "en" | "ar",
+        ),
+      );
+    } finally {
+      setContactingSeller(false);
+    }
+  };
 
   const handleOpenReport = () => {
     setReportTargetType("listing");
@@ -164,17 +201,31 @@ const ProductDetails = () => {
       <div className="product-container">
         <div className="product-left">
           <div className="main-image-wrapper">
-            <img src={imgs[actImg]} alt={list.title} className="main-image" />
+            {galleryUrls[actImg] && !mainImageFailed ? (
+              <img
+                src={galleryUrls[actImg]}
+                alt={list.title}
+                className="main-image"
+                onError={() => setMainImageFailed(true)}
+              />
+            ) : (
+              <div className="main-image-placeholder" aria-hidden>
+                <Package size={56} strokeWidth={1.25} />
+              </div>
+            )}
           </div>
           <div className="thumbnails-wrapper">
-            {imgs.length > 0 &&
-              imgs.map((img: string, idx: number) => (
+            {galleryUrls.length > 1 &&
+              galleryUrls.map((img: string, idx: number) => (
                 <img
                   key={idx}
                   src={img}
                   alt={`thumb ${idx}`}
                   className={`thumbnail ${actImg === idx ? "active" : ""}`}
-                  onClick={() => setActImg(idx)}
+                  onClick={() => {
+                    setActImg(idx);
+                    setMainImageFailed(false);
+                  }}
                 />
               ))}
           </div>
@@ -248,33 +299,63 @@ const ProductDetails = () => {
             )}
           </div>
           <div className="action-buttons">
-            <button
-              className="btn btn-outline"
-              onClick={() => nav(`/edit-item/${list._id}`)}
-            >
-              Edit
-            </button>
-            <button
-              className="btn btn-outline"
-              onClick={markSold}
-              disabled={isMarkingSold || isSold}
-            >
-              <span>♡</span>{" "}
-              {isSold
-                ? "Sold"
-                : isMarkingSold
-                  ? "Updating..."
-                  : "Mark as sold"}
-            </button>
-            <button className="btn btn-danger" onClick={handleDelete}>
-              <span>🗑</span> Delete listing
-            </button>
-            {!isOwner && (
-              <button type="button" className="btn btn-report" onClick={handleOpenReport}>
-                <Flag size={15} /> Report
-              </button>
+            {isOwner ? (
+              <>
+                <button
+                  className="btn btn-outline"
+                  onClick={() => nav(`/edit-item/${list._id}`)}
+                >
+                  Edit
+                </button>
+                <button
+                  className="btn btn-outline"
+                  onClick={markSold}
+                  disabled={isMarkingSold || isSold}
+                >
+                  <span>♡</span>{" "}
+                  {isSold
+                    ? "Sold"
+                    : isMarkingSold
+                      ? "Updating..."
+                      : "Mark as sold"}
+                </button>
+                <button className="btn btn-danger" onClick={handleDelete}>
+                  <span>🗑</span> Delete listing
+                </button>
+              </>
+            ) : (
+              <>
+                {canContactSeller && (
+                  <button
+                    type="button"
+                    className="btn btn-contact-seller"
+                    onClick={handleContactSeller}
+                    disabled={contactingSeller}
+                  >
+                    <MessageCircle size={18} />
+                    {contactingSeller
+                      ? t("dev4.contactingSeller")
+                      : t("dev4.contactSeller")}
+                  </button>
+                )}
+                <button
+                  type="button"
+                  className="btn btn-report"
+                  onClick={handleOpenReport}
+                >
+                  <Flag size={15} /> Report
+                </button>
+              </>
             )}
           </div>
+          {contactError && (
+            <div className="contact-seller-error" role="alert">
+              {contactError}
+            </div>
+          )}
+          {!user && canContactSeller && (
+            <p className="contact-seller-hint">{t("dev4.loginToContactSeller")}</p>
+          )}
           <div className="safety-banner">
             Never pay online. Meet on campus in a public spot and check the item
             first.
@@ -306,7 +387,10 @@ const ProductDetails = () => {
                     onClick={() => nav(`/product/${l._id}`)}
                     style={{ cursor: "pointer" }}
                   >
-                    <img src={`${imgURL}${l.images[0]}`} alt={l.title} />
+                    <img
+                      src={getListingCover(l.images, l._id)}
+                      alt={l.title}
+                    />
                     <div className="other-item-details">
                       <p className="item-name">{l.title}</p>
                       <p className="item-price">{l.price} EGP</p>
@@ -335,9 +419,8 @@ const ProductDetails = () => {
                     name: item.title,
                     price: `${item.price} EGP`,
                     condition: item.condition,
-                    image: item.images?.[0]
-                      ? `${imgURL}${item.images[0]}`
-                      : undefined,
+                    image: getListingCover(item.images, item._id),
+                    listingId: item._id,
                     faculty: item.seller?.faculty || item.pSpot || "Campus",
                     type:
                       item.type === "sell"

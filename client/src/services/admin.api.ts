@@ -341,14 +341,4 @@ export const deleteAdminCategoryApi = async (id: string) => {
   return res.data as { message: string };
 };
 
-export const resolveMediaUrl = (path?: string): string => {
-  if (!path) return "";
-  if (path.startsWith("http://") || path.startsWith("https://") || path.startsWith("data:")) {
-    return path;
-  }
-  const base = (import.meta.env.VITE_API_BASE_URL || "http://localhost:5000").replace(/\/$/, "");
-  if (path.startsWith("/")) {
-    return `${base}${path}`;
-  }
-  return `${base}/uploads/${path}`;
-};
+export { resolveMediaUrl, getListingCover, getListingGalleryUrls } from "../utils/mediaUrl";

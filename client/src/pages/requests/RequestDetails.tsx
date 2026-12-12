@@ -11,6 +11,7 @@ import {
   getOffersForRequest,
 } from "../../services/offers.api";
 import { extractApiError } from "../../utils";
+import { getListingCover } from "../../utils/mediaUrl";
 import type { Listing, Offer, StudentRequest } from "../../types";
 import { getCurrentUserId } from "../../hooks/useChatSocket";
 import "./requests-shared.css";
@@ -36,11 +37,7 @@ const OFFER_CONDITIONS = [
 ] as const;
 
 function listingImage(listing: Listing) {
-  const path = listing.images?.[0];
-  if (!path) return undefined;
-  const base = import.meta.env.VITE_API_BASE_URL?.replace(/\/$/, "") || "";
-  if (path.startsWith("http")) return path;
-  return `${base}${path.startsWith("/") ? path : `/${path}`}`;
+  return getListingCover(listing.images, listing._id);
 }
 
 function offererName(offerer: Offer["offerer"]) {

@@ -20,16 +20,8 @@ import {
 
 import Hero from "../../components/marketplace/Hero";
 import ProductCard from "../../components/marketplace/ProductCard";
+import { getPlaceholderCoverUrl } from "../../utils/mediaUrl";
 import "./Home.css";
-
-// Automatically load images from src/uploads
-const uploadedImages = Object.values(
-  import.meta.glob("../../uploads/*.{png,jpg,jpeg,webp}", {
-    eager: true,
-    query: "?url",
-    import: "default",
-  })
-) as string[];
 
 const categories = [
   { name: "Books", count: 3, icon: <BookOpen /> },
@@ -50,7 +42,7 @@ const products = [
     faculty: "Engineering",
     time: "3 hours ago",
     match: true,
-    image: uploadedImages[0],
+    image: getPlaceholderCoverUrl("home-casio-fx-991"),
   },
   {
     name: "Data Structures & Algorithms Textbook",
@@ -60,7 +52,7 @@ const products = [
     faculty: "Computer & Information Sciences",
     time: "20 hours ago",
     match: true,
-    image: uploadedImages[1],
+    image: getPlaceholderCoverUrl("home-dsa-book"),
   },
   {
     name: "Lab Coat + Safety Goggles",
@@ -70,7 +62,7 @@ const products = [
     faculty: "Science",
     time: "2 days ago",
     match: false,
-    image: uploadedImages[2],
+    image: getPlaceholderCoverUrl("home-lab-coat"),
   },
   {
     name: "HP ProBook 450 G6",
@@ -80,7 +72,7 @@ const products = [
     faculty: "Engineering",
     time: "3 days ago",
     match: false,
-    image: uploadedImages[3],
+    image: getPlaceholderCoverUrl("home-hp-probook"),
   },
   {
     name: "Machine Learning Lecture Notes",
@@ -90,7 +82,7 @@ const products = [
     faculty: "Computer & Information Sciences",
     time: "4 days ago",
     match: false,
-    image: uploadedImages[4],
+    image: getPlaceholderCoverUrl("home-ml-notes"),
   },
   {
     name: "Geometry Set + Stabilo Highlighters",
@@ -100,7 +92,7 @@ const products = [
     faculty: "Pharmacy",
     time: "5 days ago",
     match: false,
-    image: uploadedImages[5],
+    image: getPlaceholderCoverUrl("home-geometry-set"),
   },
   {
     name: "Thermodynamics - Cengel 8th Edition",
@@ -110,7 +102,7 @@ const products = [
     faculty: "Engineering",
     time: "6 days ago",
     match: false,
-    image: uploadedImages[6],
+    image: getPlaceholderCoverUrl("home-thermodynamics"),
   },
   {
     name: "Pharmacology Reference Book",
@@ -120,7 +112,7 @@ const products = [
     faculty: "Pharmacy",
     time: "Last week",
     match: false,
-    image: uploadedImages[7],
+    image: getPlaceholderCoverUrl("home-pharmacology"),
   },
 ];
 

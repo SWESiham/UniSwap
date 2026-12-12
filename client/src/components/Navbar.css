@@ -176,12 +176,46 @@ body {
 
 .badge-container {
   position: relative;
-  display: flex;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: inherit;
+  text-decoration: none;
 }
 
-.badge {
-  margin: 2px;
-  color: #54735c;
+.nav-badge {
+  position: absolute;
+  top: -4px;
+  right: -6px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: #ef4444;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 18px;
+  text-align: center;
+  pointer-events: none;
+  box-shadow: 0 0 0 2px #f7faf6;
+}
+
+.nav-badge--chat {
+  background: #41634b;
+}
+
+.sidebar-chat-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  position: relative;
+}
+
+.sidebar-chat-link .nav-badge {
+  position: static;
+  margin-left: auto;
+  box-shadow: none;
 }
 
 .add-btn {

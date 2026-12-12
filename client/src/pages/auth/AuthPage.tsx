@@ -93,6 +93,5 @@ export function AuthPage({ register = false }: { register?: boolean }) {
         <div className="auth-note"><ShieldCheck size={16} /> {t("account.campusNote")}</div>
       </section>
     </div>
-    <footer className="auth-footer">{t("account.footer")}</footer>
   </main>;
 }

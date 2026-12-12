@@ -93,7 +93,15 @@ export default function MessagesList() {
                   to={`/chat/${conversation._id}`}
                   className={`chat-conversation-item ${activeId === conversation._id ? "active" : ""}`}
                 >
-                  <strong>{otherParticipant(conversation, getCurrentUserId(user)) || listingTitle(conversation)}</strong>
+                  <strong>
+                    {otherParticipant(conversation, getCurrentUserId(user)) ||
+                      listingTitle(conversation)}
+                  </strong>
+                  {listingTitle(conversation) && (
+                    <div className="chat-conversation-listing">
+                      {t("dev4.aboutListing", { title: listingTitle(conversation) })}
+                    </div>
+                  )}
                   <div className="chat-conversation-meta">
                     <span>
                       {conversation.lastMessageText || t("dev4.noMessagesYet")}

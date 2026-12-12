@@ -121,11 +121,40 @@
   align-items: center;
 }
 
+.chat-product-card-link {
+  text-decoration: none;
+  color: inherit;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.chat-product-card-link:hover {
+  border-color: #b7c8b5;
+  box-shadow: 0 2px 8px rgba(65, 99, 75, 0.08);
+}
+
+.chat-conversation-listing {
+  font-size: 12px;
+  color: #647267;
+  margin-top: 2px;
+  line-height: 1.3;
+}
+
 .chat-product-card img {
   width: 64px;
   height: 64px;
   object-fit: cover;
   border-radius: 10px;
+  flex-shrink: 0;
+}
+
+.chat-product-card-fallback {
+  width: 64px;
+  height: 64px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  background: #eceee9
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' fill='none' stroke='%23647267' stroke-width='1.5' viewBox='0 0 24 24'%3E%3Cpath d='m21 16-4-4-5 5-3-3-4 4'/%3E%3Crect width='18' height='18' x='3' y='3' rx='2'/%3E%3C/svg%3E")
+    center / 28px no-repeat;
 }
 
 .chat-quick-replies {

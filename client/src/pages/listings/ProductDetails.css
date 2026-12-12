@@ -53,6 +53,15 @@ body {
   transform: scale(1.03);
 }
 
+.main-image-placeholder {
+  width: 100%;
+  min-height: 320px;
+  display: grid;
+  place-items: center;
+  background: #f0eeff;
+  color: #6558d3;
+}
+
 .thumbnails-wrapper {
   display: flex;
   gap: 12px;
@@ -209,6 +218,37 @@ body {
 
 .btn-danger:hover {
   background-color: #dc2626;
+}
+
+.btn-contact-seller {
+  flex: 1;
+  background-color: var(--accent-blue);
+  color: #fffefa;
+  border: none;
+}
+
+.btn-contact-seller:hover:not(:disabled) {
+  filter: brightness(1.05);
+}
+
+.btn-contact-seller:disabled {
+  opacity: 0.7;
+  cursor: wait;
+}
+
+.contact-seller-error {
+  margin-top: 8px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #fef2f2;
+  color: #b91c1c;
+  font-size: 0.85rem;
+}
+
+.contact-seller-hint {
+  margin: 8px 0 0;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
 }
 
 .safety-banner {

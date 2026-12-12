@@ -69,6 +69,13 @@
     "login": "تسجيل الدخول",
     "signUp": "إنشاء حساب"
   },
+  "siteFooter": {
+    "brand": "UniSwap",
+    "tagline": "اشتري أقل وشارك أكثر — سوق الحرم للطلاب.",
+    "navLabel": "روابط الموقع",
+    "copyright": "© {{year}} UniSwap. جميع الحقوق محفوظة.",
+    "admin": "دخول الأدمن"
+  },
   "hero": {
     "tag": "سوقك الجامعي بين الطلاب",
     "titleStart": "اشترِ وبِع وتبادل",
@@ -828,7 +835,13 @@
     "loadChatError": "تعذر تحميل المحادثة",
     "quickReply1": "هل ما زال متاحاً؟",
     "quickReply2": "هل يمكننا الالتقاء في الحرم غداً؟",
-    "quickReply3": "شكراً، يبدو جيداً!"
+    "quickReply3": "شكراً، يبدو جيداً!",
+    "contactSeller": "تواصل مع البائع",
+    "contactingSeller": "جاري فتح المحادثة...",
+    "contactSellerError": "تعذر التواصل مع البائع",
+    "loginToContactSeller": "سجّل دخولك لمراسلة البائع",
+    "viewListing": "عرض الإعلان",
+    "aboutListing": "بخصوص: {{title}}"
   },
   "about": {
     "pageEyebrow": "من نحن",

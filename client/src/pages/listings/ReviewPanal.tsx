@@ -1,5 +1,6 @@
 import { Heart } from "lucide-react";
 import { useState } from "react";
+import { resolveMediaUrl } from "../../utils/mediaUrl";
 import "./ReviewPanal.css";
 
 type props = {
@@ -31,7 +32,7 @@ export const ReviewPanal = ({
   const [ExWith, setExWith] = useState(data?.exWith || "");
   const isEdit = Boolean(data?._id);
   const imgURL = data?.images?.[0]
-    ? "http://localhost:5000" + data.images[0]
+    ? resolveMediaUrl(data.images[0])
     : "";
 
   return (

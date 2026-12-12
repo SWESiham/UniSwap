@@ -1,5 +1,5 @@
 import { useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
-import { useParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { AuthContext } from "../../context/AuthContext";
 import {
@@ -10,6 +10,7 @@ import {
 } from "../../services/conversations.api";
 import { getCurrentUserId, useChatSocket } from "../../hooks/useChatSocket";
 import { extractApiError } from "../../utils";
+import { getListingCover } from "../../utils/mediaUrl";
 import type { ChatMessage, Conversation, Listing } from "../../types";
 import "../requests/requests-shared.css";
 import "./chat.css";
@@ -20,11 +21,7 @@ function senderId(sender: ChatMessage["sender"]) {
 
 function listingImage(listing?: Listing | string) {
   if (!listing || typeof listing === "string") return undefined;
-  const path = listing.images?.[0];
-  if (!path) return undefined;
-  const base = import.meta.env.VITE_API_BASE_URL?.replace(/\/$/, "") || "";
-  if (path.startsWith("http")) return path;
-  return `${base}${path.startsWith("/") ? path : `/${path}`}`;
+  return getListingCover(listing.images, listing._id);
 }
 
 export default function ChatThread() {
@@ -188,16 +185,28 @@ function ChatProductCard({
   t: (key: string, options?: Record<string, unknown>) => string;
 }) {
   const img = listingImage(listing);
+  const [imgFailed, setImgFailed] = useState(false);
   return (
-    <div className="chat-product-card">
-      {img ? <img src={img} alt={listing.title} /> : <div style={{ width: 64, height: 64, background: "#eceee9", borderRadius: 10 }} />}
+    <Link to={`/product/${listing._id}`} className="chat-product-card chat-product-card-link">
+      {img && !imgFailed ? (
+        <img
+          src={img}
+          alt={listing.title}
+          onError={() => setImgFailed(true)}
+        />
+      ) : (
+        <div className="chat-product-card-fallback" aria-hidden />
+      )}
       <div>
         <strong>{listing.title}</strong>
         <div style={{ fontSize: 13, color: "#647267" }}>
           {listing.price != null && t("dev4.budgetValue", { value: listing.price })}
         </div>
+        <div style={{ fontSize: 12, color: "#41634b", marginTop: 4 }}>
+          {t("dev4.viewListing")}
+        </div>
       </div>
-    </div>
+    </Link>
   );
 }
 

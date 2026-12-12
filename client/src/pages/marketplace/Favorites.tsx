@@ -1,6 +1,7 @@
 
 import { useEffect, useState } from "react";
 import ProductCard from "../../components/marketplace/ProductCard";
+import { getListingCover } from "../../utils/mediaUrl";
 import { getFavorites } from "../../services/favorites.api";
 import { getMarketplaceListings } from "../../services/marketplace.api";
 import type { Listing } from "../../types";
@@ -84,7 +85,7 @@ function Favorites() {
                                         : "Sale or Exchange",
                                 time: "Recently",
                                 match: false,
-                                image: listing.images?.[0],
+                                image: getListingCover(listing.images, listing._id),
                             }}
                         />
                     ))}

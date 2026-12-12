@@ -86,6 +86,6 @@ export function PasswordPage({ reset = false }: { reset?: boolean }) {
           <p className="auth-switch">{t("account.remember")} <Link to="/login">{t("account.login")}</Link></p>
         </>}
       </section>
-    </div><footer className="auth-footer">{t("account.footer")}</footer>
+    </div>
   </main>;
 }

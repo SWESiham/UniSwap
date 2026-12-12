@@ -9,34 +9,13 @@ import {
 } from "../../services/marketplace.api";
 import { getCategories } from "../../services/categories.api";
 import type { Listing } from "../../types";
+import { getListingCover } from "../../utils/mediaUrl";
 import "./Browse.css";
 import { useNavigate } from "react-router-dom";
 
 interface Category {
     _id: string;
     name: string;
-}
-
-const uploadedImages = Object.values(
-    import.meta.glob("../../uploads/*.{png,jpg,jpeg,webp}", {
-        eager: true,
-        query: "?url",
-        import: "default",
-    })
-) as string[];
-
-function getFallbackImage(title: string) {
-    const productTitle = title.toLowerCase();
-
-    if (productTitle.includes("calculator")) {
-        return uploadedImages[0];
-    }
-
-    if (productTitle.includes("book")) {
-        return uploadedImages[1];
-    }
-
-    return undefined;
 }
 
 function formatLabel(value: string) {
@@ -407,14 +386,10 @@ function Browse() {
                         <>
                             <div className="browse-products-grid">
                                 {displayedListings.map((listing) => {
-                                    const backendImage = listing.images?.[0];
-
-                  const productImage =
-                    backendImage && !backendImage.includes("example.com")
-                      ? backendImage.startsWith("http")
-                        ? backendImage
-                        : `http://localhost:5000${backendImage.startsWith("/") ? "" : "/"}${backendImage}`
-                      : getFallbackImage(listing.title);
+                  const productImage = getListingCover(
+                    listing.images,
+                    listing._id,
+                  );
                   return (
                     <div
                       key={listing._id}

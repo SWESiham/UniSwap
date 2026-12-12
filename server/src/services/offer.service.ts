@@ -2,7 +2,10 @@ import mongoose from "mongoose";
 import Offer from "../models/Offer";
 import Request from "../models/Request";
 import Listing from "../models/Listing";
-import { createConversationForOffer } from "./conversation.service";
+import {
+  createConversationForOffer,
+  notifyConversationPreview,
+} from "./conversation.service";
 import { sendMessageService } from "./message.service";
 import type { CreateOfferInput } from "../validators/offer.validator";
 import type { Server } from "socket.io";
@@ -149,6 +152,13 @@ export async function createOfferService(
       conversation._id.toString(),
       offererId,
       data.message.trim(),
+      io,
+    );
+  } else if (io) {
+    await notifyConversationPreview(
+      conversation._id.toString(),
+      requesterId,
+      "New offer on your request",
       io,
     );
   }

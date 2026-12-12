@@ -69,6 +69,13 @@
     "login": "Login",
     "signUp": "Sign Up"
   },
+  "siteFooter": {
+    "brand": "UniSwap",
+    "tagline": "Buy less, share more — your campus marketplace for students.",
+    "navLabel": "Site links",
+    "copyright": "© {{year}} UniSwap. All rights reserved.",
+    "admin": "Admin sign in"
+  },
   "hero": {
     "tag": "Your Campus Marketplace",
     "titleStart": "Buy, Sell & Swap",
@@ -828,7 +835,13 @@
     "loadChatError": "Could not load chat",
     "quickReply1": "Is this still available?",
     "quickReply2": "Can we meet on campus tomorrow?",
-    "quickReply3": "Thanks, sounds good!"
+    "quickReply3": "Thanks, sounds good!",
+    "contactSeller": "Contact seller",
+    "contactingSeller": "Opening chat...",
+    "contactSellerError": "Could not contact seller",
+    "loginToContactSeller": "Log in to message the seller",
+    "viewListing": "View listing",
+    "aboutListing": "About: {{title}}"
   },
   "about": {
     "pageEyebrow": "Who we are",

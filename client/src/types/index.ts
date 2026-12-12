@@ -96,6 +96,7 @@ export interface Offer {
 
 export interface Conversation {
   _id: string;
+  kind?: "offer" | "listing_inquiry";
   participants: Array<
     | string
     | {
@@ -103,9 +104,9 @@ export interface Conversation {
         name?: string;
       }
   >;
-  request: string | StudentRequest;
+  request?: string | StudentRequest;
   listing: string | Listing;
-  offer: string | Offer;
+  offer?: string | Offer;
   lastMessageText?: string;
   lastMessageAt?: string;
   unreadCounts?: Array<{ user: string; count: number }>;

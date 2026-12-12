@@ -5,6 +5,7 @@ import { verifyToken } from "../utils/jwt";
 import {
   assertConversationParticipant,
   markConversationRead,
+  emitConversationUpdatedToParticipants,
 } from "../services/conversation.service";
 import { sendMessageService } from "../services/message.service";
 import { createMessageSchema } from "../validators/message.validator";
@@ -59,7 +60,10 @@ export function initSocket(httpServer: HttpServer) {
         if (typeof conversationId !== "string") return;
         await assertConversationParticipant(conversationId, userId);
         socket.join(`conversation:${conversationId}`);
-        await markConversationRead(conversationId, userId);
+        const conversation = await markConversationRead(conversationId, userId);
+        if (conversation && io) {
+          emitConversationUpdatedToParticipants(io, conversation);
+        }
       } catch {
         // ignore invalid join attempts
       }

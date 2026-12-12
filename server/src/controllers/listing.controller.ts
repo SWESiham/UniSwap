@@ -1,7 +1,15 @@
 import Listing from "../models/Listing";
 import { cListingService, dListingService, rListbyCategory, rListingService, rUserListingSer, sListingService, uListingService } from "../services/listing.service";
-import { Request, Response } from 'express';
+import { Request, Response } from "express";
 import { ApiError } from "../utils/ApiError";
+import type { AuthRequest } from "../middlewares/auth.middleware";
+import { listingContactSchema } from "../validators/listingContact.validator";
+import {
+  findOrCreateListingInquiryConversation,
+  notifyConversationPreview,
+} from "../services/conversation.service";
+import { sendMessageService } from "../services/message.service";
+import { getSocketServer } from "../socket";
 export const cListing = async (req: Request, res: Response) => {
     try {
         const seller = (req as any).user;
@@ -92,4 +100,58 @@ export const rListByCategory = async (req: Request, res: Response) => {
   } catch (err) {
     return ApiError(res, err, "Error fetching listings");
   }
-}
+};
+
+export const contactSeller = async (req: AuthRequest, res: Response) => {
+  const parsed = listingContactSchema.safeParse(req.body ?? {});
+  if (!parsed.success) {
+    const msg = parsed.error.issues[0]?.message ?? "Invalid contact data";
+    return res.status(400).json({ error: msg, message: msg });
+  }
+
+  try {
+    const { conversation, created } =
+      await findOrCreateListingInquiryConversation(
+        req.params.id as string,
+        req.user!.id,
+      );
+
+    const io = getSocketServer();
+    const buyerId = req.user!.id;
+
+    if (parsed.data.message?.trim()) {
+      await sendMessageService(
+        conversation._id.toString(),
+        buyerId,
+        parsed.data.message.trim(),
+        io,
+      );
+    } else if (created && io) {
+      const sellerId = conversation.participants
+        .map((p) => p.toString())
+        .find((id) => id !== buyerId);
+      if (sellerId) {
+        await notifyConversationPreview(
+          conversation._id.toString(),
+          sellerId,
+          "New inquiry about your listing",
+          io,
+        );
+      }
+    }
+
+    const populated = await conversation.populate([
+      { path: "listing", select: "title price images condition category seller" },
+      { path: "participants", select: "name" },
+    ]);
+
+    return res.status(200).json({
+      message: "Conversation ready",
+      conversation: populated,
+    });
+  } catch (err: any) {
+    return res.status(err.status || 500).json({
+      error: err.message || "Could not start conversation",
+    });
+  }
+};

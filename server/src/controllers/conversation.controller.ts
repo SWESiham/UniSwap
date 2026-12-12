@@ -5,6 +5,7 @@ import {
   getConversationSummary,
   getConversationById,
   markConversationRead,
+  emitConversationUpdatedToParticipants,
 } from "../services/conversation.service";
 import {
   listMessagesService,
@@ -105,6 +106,10 @@ export const readConversation = async (req: AuthRequest, res: Response) => {
       req.params.id as string,
       req.user!.id,
     );
+    const io = getSocketServer();
+    if (io && conversation) {
+      emitConversationUpdatedToParticipants(io, conversation);
+    }
     return res.status(200).json({ conversation });
   } catch (err: any) {
     return res.status(err.status || 500).json({
