@@ -3,33 +3,50 @@
   max-width: 620px;
   margin: auto;
   padding: clamp(20px, 5vw, 36px);
-  border: 1px solid #e5e1f1;
+  border: 1px solid #d8e2dc;
   border-radius: 24px;
-  background: #fff;
-  color: #20213a;
+  background: #fbfaf7;
+  color: #1f2924;
+  box-shadow: 0 10px 30px rgba(31, 41, 36, 0.06);
   overflow-wrap: anywhere;
 }
 :root[data-theme="dark"] .account-profile-card {
-  background: #181c2b;
-  color: #f1effa;
-  border-color: #383c50;
+  background: #fbfaf7;
+  color: #1f2924;
+  border-color: #d8e2dc;
 }
-.account-profile-card h1 { font-size: 1.8rem; margin: 0 0 20px; }
-.account-profile-card dt { font-weight: 700; }
-.account-profile-card dd { margin: 4px 0 18px; }
+.account-profile-card h1 { font-size: 1.8rem; margin: 0 0 20px; color: #1b3328; }
+.account-profile-card dt { font-weight: 700; color: #2b463a; }
+.account-profile-card dd { margin: 4px 0 18px; color: #475850; }
 .account-profile-card fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
-.account-profile-card label { display: grid; gap: 6px; margin-bottom: 16px; }
-.account-profile-card input { padding: 10px; border: 1px solid #8f8ba1; border-radius: 8px; }
+.account-profile-card label { display: grid; gap: 6px; margin-bottom: 16px; color: #263830; font-weight: 500; }
+.account-profile-card input {
+  padding: 10px 12px;
+  border: 1px solid #c5d1ca;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #1f2924;
+}
+.account-profile-card input:focus {
+  outline: none;
+  border-color: #4f7765;
+  box-shadow: 0 0 0 3px rgba(79, 119, 101, 0.14);
+}
 .account-profile-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 16px; }
 .account-profile-card button, .account-profile-primary {
   display: inline-block;
-  padding: 10px 16px;
-  background: #6558d3;
-  color: white;
+  padding: 10px 18px;
+  background: #4f7765;
+  color: #ffffff;
   border: 0;
-  border-radius: 9px;
+  border-radius: 10px;
+  cursor: pointer;
+  font-weight: 600;
 }
-.account-profile-card button:disabled { opacity: .65; }
+.account-profile-card button:hover, .account-profile-primary:hover {
+  background: #3f6252;
+}
+.account-profile-card button:disabled { opacity: .65; cursor: not-allowed; }
 
 .account-dashboard { max-width: 850px; }
 .account-dashboard h1 { margin-top: 14px; }
