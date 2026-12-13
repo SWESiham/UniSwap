@@ -19,7 +19,8 @@
       "dest": "/server/src/server.ts"
     },
     {
-      "handle": "filesystem"
+      "src": "/(.*\\.(js|css|svg|png|jpg|jpeg|gif|ico|json|woff2?|ttf|map))",
+      "dest": "/client/$1"
     },
     {
       "src": "/(.*)",
