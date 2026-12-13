@@ -63,7 +63,7 @@ REMINDER: Mention ALL ${files.length} photos' items. Write title and description
 
     const response = await generateWithRetry(() => {
         return ai.models.generateContent({
-            model: "gemini-3.5-flash-lite",
+            model: "gemini-2.5-flash",
             contents: [{ role: "user", parts: [{ text: prompt }, ...imageParts] }],
             config: {
                 responseMimeType: "application/json",
