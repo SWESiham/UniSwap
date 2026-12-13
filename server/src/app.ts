@@ -31,7 +31,7 @@ app.use('/api/listings', listingRoutes);
 app.use("/api/requests", requestRoutes);
 app.use("/api/offers", offerRoutes);
 app.use("/api/conversations", conversationRoutes);
-app.use("/favorites", routerFavorite);
+app.use(["/favorites", "/api/favorites"], routerFavorite);
 app.use("/api/admin", adminRoutes);
 app.use("/admin", adminRoutes);
 app.use("/api/reports", reportRoutes);
