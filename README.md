@@ -1,90 +1,90 @@
-# 🎓 UniSwap — Campus Marketplace & Student Exchange Platform
-> **Digital Egypt Pioneers Initiative (DEPI) Graduation Project**  
-> **Module: DEV 5 — Admin Dashboard & Content Moderation**
+<div align="center">
+
+# 🎓 UniSwap — Campus Peer-to-Peer Marketplace
+
+**A full-stack university student marketplace powered by AI-assisted listing creation, smart filtering, and campus-safe exchange workflows.**
+
+[![Live Demo](https://img.shields.io/badge/Live_Demo-Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white)](https://uniswap-eight-gray.vercel.app)
+[![React](https://img.shields.io/badge/React-19-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)](https://react.dev/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.x-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Node.js](https://img.shields.io/badge/Node.js-Express-339933?style=for-the-badge&logo=node.js&logoColor=white)](https://nodejs.org/)
+[![MongoDB](https://img.shields.io/badge/MongoDB-Atlas-47A248?style=for-the-badge&logo=mongodb&logoColor=white)](https://www.mongodb.com/)
+[![Gemini AI](https://img.shields.io/badge/Google-Gemini_AI-8E75B2?style=for-the-badge&logo=googlegemini&logoColor=white)](https://ai.google.dev/)
+
+</div>
 
 ---
 
-## 👩‍💻 DEV 5 Ownership & Deliverables
+## 📖 Overview
 
-As defined in the UniSwap project architecture, **DEV 5** owns the complete administrative and content moderation workflow across the full stack:
+**UniSwap** is a dedicated peer-to-peer marketplace built specifically for university students to buy, sell, and exchange academic essentials—such as textbooks, engineering tools, calculators, lab coats, and electronics—within a trusted campus community.
 
-$$\text{Frontend} \longrightarrow \text{Backend} \longrightarrow \text{Database} \longrightarrow \text{API} \longrightarrow \text{Integration}$$
+Instead of filling out tedious forms manually, sellers simply upload product photos and let **Google Gemini Vision AI** automatically detect the item, generate a structured title and description, suggest a fair price in EGP, and classify the listing into the right category.
 
-### 1. Frontend (`/client`)
-- **Admin Dashboard**: Real-time KPI statistics (Total Students, Approved Listings, Pending Moderation, Open Reports, Completed Exchanges).
-- **Interactive SVG Charts**: Weekly signup & listing volume trends, category breakdown percentage bars, and live moderation activity audit trail.
-- **Users Management**: Student table with university affiliation, faculty/department, live search, multi-criteria filters (Role, Status, Faculty), and modal for blocking/unblocking accounts with audit reasons.
-- **Listings Moderation Queue**: Grid of submitted student items awaiting admin approval, image preview gallery, price in EGP, condition badges, and approval/rejection modal with student notification reason.
-- **Reports Management**: Safety and academic integrity queue with reason classification (`prohibited_item`, `spam_scam`, `inappropriate_content`, `fake_account`), resolution notes, and one-click disciplinary actions.
-- **Categories Management**: Full Category CRUD with English & Arabic titles, Lucide icons, assigned university faculties, and active toggle.
-- **Admin System Settings**: Moderation keyword blacklist, campus announcement broadcast banner, listing limits per student, and one-click demo data reset.
-- **Shared Team Work**:
-  - 🌓 Dark / Light Mode with persistent localStorage
-  - 🌐 Arabic & English i18n with instant RTL/LTR layout mirroring
-  - 🎨 Modern Glassmorphism aesthetic tailored with HSL color tokens and Cairo/Outfit typography
-
-### 2. Backend (`/server`)
-- **Express 4 & TypeScript** architecture with modular controllers, routes, and middleware.
-- **Role-based Authorization Middleware**: Protects `/admin/*` routes, verifies JWT tokens, and requires `admin` or `moderator` privileges.
-- **Dual Engine Datastore**:
-  - Connects seamlessly to **MongoDB** via Mongoose models when available.
-  - Automatically activates an **In-Memory Store with Seed Data** if MongoDB is offline, allowing 100% functional local evaluations without database setup hurdles.
-
-### 3. Database Models
-- `UserModel`: Student profile, university faculty/department, role, verification status, block status & reason.
-- `ListingModel`: Item title, description, price (EGP), category, condition, seller reference, images, approval status (`pending`, `approved`, `rejected`, `sold`), rejection reason, moderator audit fields.
-- `ReportModel`: Target type (`listing` | `user`), target references, reporter, reason enum, details, status (`pending`, `reviewed`, `action_taken`, `dismissed`), resolution notes.
-- `CategoryModel`: Bilingual names (`nameEn`, `nameAr`), slug, icon, description, assigned faculties, active status, listing counts.
+🌐 **Live Application:** [https://uniswap-eight-gray.vercel.app](https://uniswap-eight-gray.vercel.app)
 
 ---
 
-## 📡 DEV 5 Main API Contracts
+## ✨ Key Features
 
-| Method | Endpoint | Description |
-|---|---|---|
-| `GET` | `/admin/stats` | Real-time platform metrics, weekly trends, category shares |
-| `GET` | `/admin/users` | List university students with search & filtering |
-| `PATCH` | `/admin/users/:id/block` | Block student account with violation reason |
-| `PATCH` | `/admin/users/:id/unblock` | Restore student marketplace access |
-| `GET` | `/admin/listings` | Moderation queue with status, category & search filters |
-| `PATCH` | `/admin/listings/:id/approve` | Approve listing for university marketplace display |
-| `PATCH` | `/admin/listings/:id/reject` | Reject listing with explanation sent to student |
-| `GET` | `/admin/reports` | Content & user safety reports queue |
-| `PATCH` | `/admin/reports/:id` | Resolve report with moderator action notes |
-| `GET` | `/admin/categories` | Retrieve all platform categories |
-| `POST` | `/admin/categories` | Create new category with bilingual names |
-| `PATCH` | `/admin/categories/:id` | Update category metadata |
-| `DELETE` | `/admin/categories/:id` | Remove category |
-| `POST` | `/admin/reset-demo` | Reset test data back to clean initial state |
+### 🤖 AI-Powered Listing Creation ("Photos First — AI Writes the Rest")
+* **Automated Product Recognition:** Upload up to 4 item photos; Gemini AI analyzes visual details (book editions, brands, condition) and auto-fills the title, description, brand, category, and estimated price.
+* **Live Preview:** Real-time card preview showing how the listing will appear to buyers before publishing.
+* **Flexible Listing Types:** Supports **For Sale**, **Exchange**, or **Sale / Exchange** options alongside preferred campus meeting spots and contact channels (In-app chat, Phone, WhatsApp).
 
----
+### 🔍 Smart Marketplace Discovery & Filtering
+* **Multi-Criteria Filtering:** Filter listings by category, condition (`New`, `Used`), listing type, price range (EGP), faculty, and department.
+* **Dynamic Sorting & Search:** Search across titles, descriptions, and brands, and sort results by newest arrivals or price.
+* **Wishlist & Favorites:** Save items to a personal favorites list with real-time counter synchronization.
 
-## 🚀 How to Run Locally
+### 💬 Campus-Safe Interaction & Offers
+* **Item Requests Board:** Students can post requests for specific books or tools they are looking for so other students can respond.
+* **Offers & Negotiations:** Integrated offer system and conversation threads between buyers and sellers to coordinate safe on-campus handoffs.
+* **Bilingual Support (AR / EN):** Full localization supporting both English and Arabic interfaces.
 
-### 1. Start the React Frontend (`client`)
-```bash
-cd client
-npm run dev
-```
-> The frontend will run at: **http://localhost:3000** (proxies `/admin` API calls to `http://localhost:5000`).
-
-### 2. Start the Express Backend (`server`)
-```bash
-cd server
-npm start
-# or for live reloading:
-npm run dev
-```
-> The API server will run at: **http://localhost:5000**.  
-> Test API Health: `http://localhost:5000/api/health`  
-> Test Admin Stats: `http://localhost:5000/admin/stats`
+### 🛡️ Trust, Moderation & Admin Dashboard
+* **Student Profile & Verification:** Dedicated user dashboards to manage active listings, mark items as sold, edit profiles, and track seller ratings.
+* **Admin & Reporting System:** Built-in reporting workflows and admin moderation tools to review listings and keep the marketplace safe.
 
 ---
 
-## 🌿 Git Workflow Reference
-- **Branch**: `feature/admin`
-- Developed according to the DEPI Team Task Distribution rules:
-  - Branch off `main`
-  - Implement full-stack feature
-  - Run self-test and verification
-  - Submit Pull Request to `main` for team code review
+## 🛠️ Tech Stack
+
+| Layer | Technologies |
+| :--- | :--- |
+| **Frontend** | React, TypeScript, Vite, React Router, Axios, CSS Modules / Custom Styling, i18n (`ar` / `en`) |
+| **Backend** | Node.js, Express.js, TypeScript, JWT Authentication, Multer |
+| **Database** | MongoDB Atlas, Mongoose ODM |
+| **AI Integration** | Google GenAI SDK (`@google/genai`) — Gemini Vision Multimodal Analysis |
+| **Deployment** | Vercel (Monorepo Serverless Functions + Static Vite Build) |
+
+---
+
+## 🏗️ Project Architecture
+
+```text
+UniSwap/
+├── client/                     # React + Vite TypeScript Frontend
+│   ├── src/
+│   │   ├── components/         # Reusable UI cards, navbar, modals, filters
+│   │   ├── context/            # AuthContext & global state providers
+│   │   ├── locales/            # Arabic (ar.json) & English (en.json) translations
+│   │   ├── pages/              # Home, Browse, Add/Edit Item, Product Details, Profile, Requests
+│   │   ├── routes/             # Protected & public route guards
+│   │   └── services/           # Axios API clients
+│   └── package.json
+│
+├── server/                     # Express + TypeScript Backend
+│   ├── src/
+│   │   ├── config/             # Database & environment configuration
+│   │   ├── controllers/        # Business logic (AI, Listings, Auth, Offers, Admin)
+│   │   ├── middlewares/        # Auth guards, error handling, 404 handler
+│   │   ├── models/             # Mongoose schemas (User, Listing, Category, Offer, Request)
+│   │   ├── routes/             # RESTful API endpoints (/api/*, /listings, /favorites)
+│   │   ├── services/           # Gemini AI image analysis service with retry logic
+│   │   ├── app.ts              # Express app setup & route mounting
+│   │   └── server.ts           # Entry point & serverless export
+│   ├── tsconfig.json
+│   └── package.json
+│
+└── vercel.json                 # Vercel monorepo routing & build configuration
