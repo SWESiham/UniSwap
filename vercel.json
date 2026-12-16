@@ -15,12 +15,16 @@
   ],
   "routes": [
     {
-      "src": "/api/(.*)",
+      "src": "/(api|listings|favorites|admin|reports)(.*)",
       "dest": "/server/src/server.ts"
     },
     {
-      "src": "/(.*)",
+      "src": "/(.*\\.(js|css|svg|png|jpg|jpeg|gif|ico|json|woff2?|ttf|map))",
       "dest": "/client/$1"
+    },
+    {
+      "src": "/(.*)",
+      "dest": "/client/index.html"
     }
   ]
 }
