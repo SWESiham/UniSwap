@@ -1,5 +1,5 @@
-
-import { Link } from "react-router-dom";
+import { useEffect, useState, type ReactNode } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import {
   BookOpen,
   Calculator,
@@ -20,101 +20,25 @@ import {
 
 import Hero from "../../components/marketplace/Hero";
 import ProductCard from "../../components/marketplace/ProductCard";
-import { getPlaceholderCoverUrl } from "../../utils/mediaUrl";
+import { getMarketplaceListings } from "../../services/marketplace.api";
+import { getCategories } from "../../services/categories.api";
+import type { Listing } from "../../types";
+import { getListingCover } from "../../utils/mediaUrl";
 import "./Home.css";
 
-const categories = [
-  { name: "Books", count: 3, icon: <BookOpen /> },
-  { name: "Calculators", count: 1, icon: <Calculator /> },
-  { name: "Lab Tools", count: 1, icon: <FlaskConical /> },
-  { name: "Electronics", count: 2, icon: <Laptop /> },
-  { name: "Stationery", count: 2, icon: <PenLine /> },
-  { name: "Notes", count: 2, icon: <FileText /> },
-  { name: "Other", count: 0, icon: <Package /> },
-];
+interface ApiCategory {
+  _id: string;
+  name: string;
+}
 
-const products = [
-  {
-    name: "Casio fx-991ES PLUS Scientific Calculator",
-    condition: "Like New",
-    type: "Sale or exchange",
-    price: "450 EGP",
-    faculty: "Engineering",
-    time: "3 hours ago",
-    match: true,
-    image: getPlaceholderCoverUrl("home-casio-fx-991"),
-  },
-  {
-    name: "Data Structures & Algorithms Textbook",
-    condition: "Used",
-    type: "",
-    price: "200 EGP",
-    faculty: "Computer & Information Sciences",
-    time: "20 hours ago",
-    match: true,
-    image: getPlaceholderCoverUrl("home-dsa-book"),
-  },
-  {
-    name: "Lab Coat + Safety Goggles",
-    condition: "Like New",
-    type: "Sale or exchange",
-    price: "180 EGP",
-    faculty: "Science",
-    time: "2 days ago",
-    match: false,
-    image: getPlaceholderCoverUrl("home-lab-coat"),
-  },
-  {
-    name: "HP ProBook 450 G6",
-    condition: "Used",
-    type: "",
-    price: "11,500 EGP",
-    faculty: "Engineering",
-    time: "3 days ago",
-    match: false,
-    image: getPlaceholderCoverUrl("home-hp-probook"),
-  },
-  {
-    name: "Machine Learning Lecture Notes",
-    condition: "Like New",
-    type: "Sale or exchange",
-    price: "120 EGP",
-    faculty: "Computer & Information Sciences",
-    time: "4 days ago",
-    match: false,
-    image: getPlaceholderCoverUrl("home-ml-notes"),
-  },
-  {
-    name: "Geometry Set + Stabilo Highlighters",
-    condition: "Like New",
-    type: "",
-    price: "90 EGP",
-    faculty: "Pharmacy",
-    time: "5 days ago",
-    match: false,
-    image: getPlaceholderCoverUrl("home-geometry-set"),
-  },
-  {
-    name: "Thermodynamics - Cengel 8th Edition",
-    condition: "Used",
-    type: "",
-    price: "260 EGP",
-    faculty: "Engineering",
-    time: "6 days ago",
-    match: false,
-    image: getPlaceholderCoverUrl("home-thermodynamics"),
-  },
-  {
-    name: "Pharmacology Reference Book",
-    condition: "Like New",
-    type: "Sale or exchange",
-    price: "540 EGP",
-    faculty: "Pharmacy",
-    time: "Last week",
-    match: false,
-    image: getPlaceholderCoverUrl("home-pharmacology"),
-  },
-];
+const categoryIcons: Record<string, ReactNode> = {
+  Books: <BookOpen />,
+  Calculators: <Calculator />,
+  "Lab Tools": <FlaskConical />,
+  Electronics: <Laptop />,
+  Stationery: <PenLine />,
+  Notes: <FileText />,
+};
 
 const studentRequests = [
   {
@@ -215,19 +139,97 @@ const faqs = [
   },
 ];
 
-export const Home = () => {
-  const facultyProducts = [products[1], products[4]];
+function formatLabel(value: string) {
+  return value
+    .replaceAll("_", " ")
+    .replace(/\b\w/g, (char) => char.toUpperCase());
+}
 
-  const trendingProducts = [
-    products[3],
-    products[4],
-    products[0],
-    products[7],
-  ];
+function mapListingToCard(listing: Listing) {
+  return {
+    listingId: listing._id,
+    name: listing.title,
+    price: `${listing.price} EGP`,
+    condition: formatLabel(listing.condition || ""),
+    image: getListingCover(listing.images, listing._id),
+    faculty: listing.faculty || "Not specified",
+    type:
+      listing.type === "sell"
+        ? "For Sale"
+        : listing.type === "exchange"
+          ? "Exchange"
+          : "Sale or Exchange",
+    time: "Recently",
+    match: false,
+  };
+}
+
+export const Home = () => {
+  const navigate = useNavigate();
+
+  const [listings, setListings] = useState<Listing[]>([]);
+  const [categories, setCategories] = useState<ApiCategory[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    const loadHomeData = async () => {
+      try {
+        setLoading(true);
+
+        const [listingsRes, categoriesRes] = await Promise.all([
+          getMarketplaceListings({ page: 1, limit: 50 }),
+          getCategories(),
+        ]);
+
+        if (cancelled) return;
+
+        const fetchedListings: Listing[] = Array.isArray(listingsRes?.data)
+          ? listingsRes.data
+          : [];
+        const fetchedCategories: ApiCategory[] = Array.isArray(categoriesRes)
+          ? categoriesRes
+          : Array.isArray(categoriesRes?.data)
+            ? categoriesRes.data
+            : [];
+
+        setListings(fetchedListings);
+        setCategories(fetchedCategories);
+      } catch (err) {
+        console.error("Failed to load home data:", err);
+        if (!cancelled) {
+          setListings([]);
+          setCategories([]);
+        }
+      } finally {
+        if (!cancelled) {
+          setLoading(false);
+        }
+      }
+    };
+
+    loadHomeData();
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const getCategoryCount = (categoryId: string) => {
+    return listings.filter((item: any) => {
+      const itemCatId =
+        typeof item.category === "object" ? item.category?._id : item.category;
+      return itemCatId === categoryId;
+    }).length;
+  };
+
+  const latestListings = listings.slice(0, 8);
+  const facultyListings = listings.slice(0, 2);
+  const trendingListings = listings.slice(0, 4);
 
   return (
     <main className="home-page">
-     
       <Hero />
 
       <section className="home-section home-categories-section">
@@ -244,21 +246,25 @@ export const Home = () => {
         </div>
 
         <div className="home-categories-grid">
-          {categories.map((category) => (
-            <Link
-              to={`/browse?category=${encodeURIComponent(category.name)}`}
-              className="home-category-card"
-              key={category.name}
-            >
-              <div className="home-category-icon">{category.icon}</div>
-              <h3>{category.name}</h3>
-              <span>
-                {category.count} {category.count === 1 ? "item" : "items"}
-              </span>
-              <ArrowRight className="home-category-arrow" size={17} />
-            
-            </Link>
-          ))}
+          {categories.map((category) => {
+            const count = getCategoryCount(category._id);
+            return (
+              <Link
+                to={`/browse?category=${encodeURIComponent(category._id)}`}
+                className="home-category-card"
+                key={category._id}
+              >
+                <div className="home-category-icon">
+                  {categoryIcons[category.name] || <Package />}
+                </div>
+                <h3>{category.name}</h3>
+                <span>
+                  {count} {count === 1 ? "item" : "items"}
+                </span>
+                <ArrowRight className="home-category-arrow" size={17} />
+              </Link>
+            );
+          })}
         </div>
       </section>
 
@@ -275,14 +281,23 @@ export const Home = () => {
           </Link>
         </div>
 
-        <div className="home-products-grid">
-          {products.map((product, index) => (
-            <ProductCard
-              product={product}
-              key={`${product.name}-${index}`}
-            />
-          ))}
-        </div>
+        {loading ? (
+          <p>Loading items...</p>
+        ) : latestListings.length === 0 ? (
+          <p>No items available right now.</p>
+        ) : (
+          <div className="home-products-grid">
+            {latestListings.map((listing) => (
+              <div
+                key={listing._id}
+                onClick={() => navigate(`/product/${listing._id}`)}
+                className="cursor-pointer"
+              >
+                <ProductCard product={mapListingToCard(listing)} />
+              </div>
+            ))}
+          </div>
+        )}
 
         <div className="home-centered-action">
           <Link to="/browse" className="home-outline-button">
@@ -290,7 +305,6 @@ export const Home = () => {
           </Link>
         </div>
       </section>
-
 
       <section className="home-section home-soft-section">
         <div className="home-section-heading">
@@ -306,8 +320,14 @@ export const Home = () => {
         </div>
 
         <div className="home-products-grid home-three-grid">
-          {facultyProducts.map((product) => (
-            <ProductCard product={product} key={product.name} />
+          {facultyListings.map((listing) => (
+            <div
+              key={listing._id}
+              onClick={() => navigate(`/product/${listing._id}`)}
+              className="cursor-pointer"
+            >
+              <ProductCard product={mapListingToCard(listing)} />
+            </div>
           ))}
 
           <article className="home-faculty-promo">
@@ -326,7 +346,6 @@ export const Home = () => {
         </div>
       </section>
 
-    
       <section className="home-section">
         <div className="home-section-heading">
           <div>
@@ -336,14 +355,23 @@ export const Home = () => {
           </div>
         </div>
 
-        <div className="home-products-grid home-four-grid">
-          {trendingProducts.map((product, index) => (
-            <ProductCard
-              product={product}
-              key={`${product.name}-trending-${index}`}
-            />
-          ))}
-        </div>
+        {loading ? (
+          <p>Loading trending items...</p>
+        ) : trendingListings.length === 0 ? (
+          <p>No trending items right now.</p>
+        ) : (
+          <div className="home-products-grid home-four-grid">
+            {trendingListings.map((listing) => (
+              <div
+                key={listing._id}
+                onClick={() => navigate(`/product/${listing._id}`)}
+                className="cursor-pointer"
+              >
+                <ProductCard product={mapListingToCard(listing)} />
+              </div>
+            ))}
+          </div>
+        )}
       </section>
 
       <section className="home-section home-requests-section">
@@ -385,7 +413,6 @@ export const Home = () => {
         </div>
       </section>
 
-   
       <section className="home-section home-why-section">
         <div className="home-section-heading home-center-heading">
           <div>
@@ -406,7 +433,6 @@ export const Home = () => {
         </div>
       </section>
 
-    
       <section className="home-section">
         <div className="home-section-heading home-center-heading">
           <div>
@@ -439,7 +465,6 @@ export const Home = () => {
         </div>
       </section>
 
-      
       <section className="home-section home-faq-section">
         <div className="home-section-heading home-center-heading">
           <div>
@@ -462,7 +487,6 @@ export const Home = () => {
         </div>
       </section>
 
-      
       <section className="home-final-cta">
         <div className="home-cta-decoration home-cta-decoration-one" />
         <div className="home-cta-decoration home-cta-decoration-two" />
@@ -489,6 +513,5 @@ export const Home = () => {
     </main>
   );
 };
+
 export default Home;
-
-
