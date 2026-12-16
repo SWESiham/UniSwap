@@ -2,9 +2,8 @@ import { useEffect, useRef } from "react";
 import { io, type Socket } from "socket.io-client";
 import type { ChatMessage } from "../types";
 
-const socketBase =
-  import.meta.env.VITE_API_BASE_URL?.replace(/\/$/, "") ||
-  "http://localhost:5000";
+const apiBase =
+  import.meta.env.VITE_API_BASE_URL?.replace(/\/$/, "") || "";
 
 interface UseChatSocketOptions {
   conversationId?: string;
@@ -33,21 +32,12 @@ export function useChatSocket({
     const token = localStorage.getItem("token");
     if (!token) return;
 
-    const socket = io(socketBase, {
+    const socket = io(apiBase || window.location.origin, {
       auth: { token },
-      transports: ["websocket", "polling"],
+      autoConnect: false,
     });
 
     socketRef.current = socket;
-
-    socket.on("message:new", (message: ChatMessage) => {
-      onMessageRef.current?.(message);
-    });
-
-    socket.on("conversation:updated", (payload) => {
-      onConversationUpdatedRef.current?.(payload);
-      window.dispatchEvent(new CustomEvent("chat-unread-updated"));
-    });
 
     return () => {
       socket.disconnect();
@@ -55,49 +45,40 @@ export function useChatSocket({
     };
   }, []);
 
-  useEffect(() => {
-    const socket = socketRef.current;
-    if (!socket || !conversationId) return;
-
-    const join = () => {
-      socket.emit("conversation:join", { conversationId });
-    };
-
-    if (socket.connected) {
-      join();
-    } else {
-      socket.on("connect", join);
+  const sendMessage = async (body: string): Promise<ChatMessage> => {
+    if (!conversationId) {
+      throw new Error("No conversation selected");
     }
 
-    return () => {
-      socket.off("connect", join);
-    };
-  }, [conversationId]);
-
-  const sendMessage = (body: string) =>
-    new Promise<ChatMessage>((resolve, reject) => {
-      const socket = socketRef.current;
-      if (!socket || !conversationId) {
-        reject(new Error("Not connected"));
-        return;
-      }
-
-      socket.emit(
-        "message:send",
-        { conversationId, body },
-        (response: { message?: ChatMessage; error?: string }) => {
-          if (response?.error) {
-            reject(new Error(response.error));
-            return;
-          }
-          if (response?.message) {
-            resolve(response.message);
-          } else {
-            reject(new Error("Failed to send message"));
-          }
+    const token = localStorage.getItem("token");
+    const res = await fetch(
+      `${apiBase}/api/conversations/${conversationId}/messages`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
         },
-      );
+        body: JSON.stringify({ body }),
+      },
+    );
+
+    const data = await res.json();
+    if (!res.ok) {
+      throw new Error(data.error || data.message || "Failed to send message");
+    }
+
+    const newMessage: ChatMessage = data.message || data;
+
+    onMessageRef.current?.(newMessage);
+    onConversationUpdatedRef.current?.({
+      conversationId,
+      lastMessageText: body,
+      lastMessageAt: new Date().toISOString(),
     });
+
+    return newMessage;
+  };
 
   return { sendMessage };
 }
